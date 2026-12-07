@@ -78,6 +78,7 @@ const entries = computed<MenuEntry[]>(() => [
   { key: 'assessment', title: '评估中心', to: '/assessment' },
   { key: 'training', title: '康复训练', to: '/training' },
   { key: 'follow-up', title: '随访与报告', to: '/follow-up' },
+  { key: 'expert', title: 'AI 康复问答', to: '/expert' },
   ...(auth.permissions.admin ? [{ key: 'staff', title: '医护管理', to: '/staff' }] : []),
 ])
 
@@ -94,7 +95,8 @@ const activeEntry = computed(() => {
   if (path.startsWith('/assessment')) return 'assessment'
   if (path.startsWith('/training')) return 'training'
   if (path.startsWith('/follow-up')) return 'follow-up'
-  return path.startsWith('/expert') ? '' : 'dashboard'
+  if (path.startsWith('/expert')) return 'expert'
+  return 'dashboard'
 })
 
 

@@ -65,9 +65,9 @@ function shellEntries(role:string){
  new Function('require','exports',code)((id:string)=>modules[id]??{},output);return output.entries.value.map((e:any)=>e.to)
 }
 test('actual shell offers staff management only to administrator and keeps shared clinical entries',()=>{
- assert.deepEqual(shellEntries('NURSE'),['/dashboard','/patients','/assessment','/training','/follow-up'])
- assert.deepEqual(shellEntries('DOCTOR'),['/dashboard','/patients','/assessment','/training','/follow-up'])
- assert.deepEqual(shellEntries('ADMIN'),['/dashboard','/patients','/assessment','/training','/follow-up','/staff'])
+ assert.deepEqual(shellEntries('NURSE'),['/dashboard','/patients','/assessment','/training','/follow-up','/expert'])
+ assert.deepEqual(shellEntries('DOCTOR'),['/dashboard','/patients','/assessment','/training','/follow-up','/expert'])
+ assert.deepEqual(shellEntries('ADMIN'),['/dashboard','/patients','/assessment','/training','/follow-up','/expert','/staff'])
 })
 function routerFixture(role:string,authenticated=true){
  const guards:any[]=[],output:any={},routes:any[]=[]

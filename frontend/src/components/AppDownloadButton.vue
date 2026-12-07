@@ -6,9 +6,9 @@ const apkUrl = `${import.meta.env.BASE_URL}assets/app-releases/0.1.73-75/qinban-
 
 <template>
   <a class="app-download" :class="{ 'is-compact': compact }" :href="apkUrl"
-    download="qinban-0.1.73-android-universal.apk" :title="$t('App下载')">
+    download="qinban-0.1.73-android-universal.apk" :title="$t('App下载')" :aria-label="$t('App下载')">
     <el-icon aria-hidden="true"><Download /></el-icon>
-    <span>{{ $t('App下载') }}</span>
+    <span v-if="!compact">{{ $t('App下载') }}</span>
   </a>
 </template>
 
@@ -17,6 +17,6 @@ const apkUrl = `${import.meta.env.BASE_URL}assets/app-releases/0.1.73-75/qinban-
 .app-download:hover { background:#e4efdf; box-shadow:0 3px 10px #365b3d18; transform:translateY(-1px); }
 .app-download:active { background:#d8e8d1; transform:scale(.97); box-shadow:none; }
 .app-download:focus-visible { outline:3px solid var(--pd-primary); outline-offset:3px; }
-.app-download.is-compact { flex-direction:column; gap:4px; padding:8px 2px; font-size:12px; }
+.app-download.is-compact { width:44px; height:44px; min-height:44px; padding:0; gap:0; flex-shrink:0; margin-inline:auto; }
 @media (prefers-reduced-motion:reduce) { .app-download { transition:none; } .app-download:hover,.app-download:active { transform:none; } }
 </style>

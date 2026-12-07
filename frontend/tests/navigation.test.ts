@@ -275,3 +275,37 @@ test('no legacy redirect points at itself', () => {
     }
   }
 })
+
+// Defect03: exercise the real menu expression, highlight matcher and compact render.
+test('expert navigation shares highlighting across direct, header and history navigation', () => {
+ const layout=readFileSync(join(SRC,'layouts','MainLayout.vue'),'utf8')
+ const entries=layout.match(/const entries = computed<MenuEntry\[\]>\(\(\) => (\[[\s\S]*?\n\])\)/)![1]
+ const active=layout.match(/const activeEntry = computed\(\(\) => \{([\s\S]*?)\n\}\)/)![1]
+ const menu=new Function('auth',`return ${entries}`)
+ for(const admin of [true,false]) {
+  const rows=menu({permissions:{admin}})
+  assert.deepEqual(rows.map((r:any)=>r.key),['dashboard','patients','assessment','training','follow-up','expert',...(admin?['staff']:[])])
+  for(const path of ['/expert','/expert?from=header','/expert/history'])assert.equal(new Function('route',active)({path}),'expert')
+ }
+})
+
+test('compact download keeps a labelled icon and unchanged APK target without visible text',async()=>{
+ const {createRequire}=await import('node:module');const require=createRequire(import.meta.url)
+ const vue=require('vue'),{renderToString}=require('@vue/server-renderer'),{compile}=require('@vue/compiler-dom')
+ const source=readFileSync(join(SRC,'components','AppDownloadButton.vue'),'utf8')
+ const template=source.match(/<template>([\s\S]*?)<\/template>/)![1]
+ const {code}=compile(template,{mode:'function',prefixIdentifiers:true})
+ const component={props:['compact'],setup:()=>({apkUrl:'/pd-rehab/assets/app-releases/0.1.73-75/qinban-0.1.73-android-universal.apk'}),render:new Function('Vue',code)(vue)}
+ for(const compact of [true,false]) {
+  const app=vue.createSSRApp(component,{compact});app.config.globalProperties.$t=(v:string)=>v
+  const html=await renderToString(app);assert.ok(html.includes('qinban-0.1.73-android-universal.apk'))
+  assert.ok(html.includes('aria-label="App下载"'));assert.ok(html.includes('title="App下载"'))
+  assert.equal(/<span[^>]*>App下载<\/span>/.test(html),!compact)
+ }
+})
+
+test('staff and expert icons have distinct SVG paths from patient identity',()=>{
+ const source=readFileSync(join(SRC,'components','NavigationIcon.vue'),'utf8')
+ const path=(name:string)=>source.match(new RegExp(name+":'([^']+)'"))?.[1]
+ assert.ok(path('expert'));assert.ok(path('staff'));assert.notEqual(path('staff'),path('patients'));assert.notEqual(path('expert'),path('staff'))
+})
