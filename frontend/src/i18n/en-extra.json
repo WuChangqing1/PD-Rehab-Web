@@ -104,5 +104,8 @@
   "新平衡舞步六式、Brain and Body、Move and Shout，三门课程按分段播放。": "New Balance Six, Brain and Body and Move and Shout, available in separate video parts.",
   "浏览舞蹈课程": "Browse dance courses",
   "浏览舞蹈视频课程": "Browse dance video courses",
-  "AI 康复问答": "AI rehab Q&A"
+  "AI 康复问答": "AI rehab Q&A",
+  "可以询问平台操作、钢琴与舞蹈康复知识。问答不读取个人病历，也不代替医生进行诊断或处方。": "Ask about platform use and piano or movement rehabilitation. General questions do not access personal medical records or replace medical diagnosis and prescriptions.",
+  "请输入您想了解的问题": "Enter your question",
+  "例如：如何进行双手同时敲击？（Enter 发送，Shift+Enter 换行）": "For example: How do I tap with both hands? (Enter to send, Shift+Enter for a new line)"
 }

@@ -309,3 +309,13 @@ test('staff and expert icons have distinct SVG paths from patient identity',()=>
  const path=(name:string)=>source.match(new RegExp(name+":'([^']+)'"))?.[1]
  assert.ok(path('expert'));assert.ok(path('staff'));assert.notEqual(path('staff'),path('patients'));assert.notEqual(path('expert'),path('staff'))
 })
+
+test('expert page fixed labels are translated when entered from English navigation',async()=>{
+ const {createRequire}=await import('node:module');const require=createRequire(import.meta.url)
+ const vue=require('vue'),{renderToString}=require('@vue/server-renderer'),{compile}=require('@vue/compiler-dom')
+ const template=require('@vue/compiler-sfc').parse(readFileSync(join(SRC,'pages','ExpertChatPage.vue'),'utf8')).descriptor.template.content
+ const {code}=compile(template,{mode:'function',prefixIdentifiers:true})
+ const component={setup:()=>({list:[],question:'',waiting:false,voiceBusy:false,error:'',training:null,send:()=>{},onQuestionKeydown:()=>{}}),render:new Function('Vue',code)(vue)}
+ const app=vue.createSSRApp(component);app.config.globalProperties.$t=(v:string)=>(({'AI 康复问答':'AI rehab Q&A','发送':'Send','请输入您想了解的问题':'Enter your question'} as Record<string,string>)[v]??'Translated UI')
+ const html=await renderToString(app);assert.ok(html.includes('>AI rehab Q&amp;A</h1>'));assert.ok(html.includes('>Send</'));assert.ok(html.includes('Enter your question'))
+})

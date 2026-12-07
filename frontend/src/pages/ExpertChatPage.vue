@@ -43,11 +43,11 @@ async function send() {
 </script>
 <template>
  <div class="pd-page expert-page">
-   <div class="pd-page-header"><h1 class="pd-page-title">AI 康复问答</h1></div>
+   <div class="pd-page-header"><h1 class="pd-page-title">{{ $t('AI 康复问答') }}</h1></div>
    <section class="pd-card expert-card">
-    <p class="expert-intro">可以询问平台操作、钢琴与舞蹈康复知识。问答不读取个人病历，也不代替医生进行诊断或处方。</p>
+    <p class="expert-intro">{{ $t('可以询问平台操作、钢琴与舞蹈康复知识。问答不读取个人病历，也不代替医生进行诊断或处方。') }}</p>
     <div class="expert-messages" role="log" aria-live="polite">
-      <div v-if="!list.length" class="pd-empty">请输入您想了解的问题</div>
+      <div v-if="!list.length" class="pd-empty">{{ $t('请输入您想了解的问题') }}</div>
       <template v-for="(turn,i) in list" :key="i">
         <div class="expert-user">{{ turn.question }}</div>
         <div class="expert-answer">{{ turn.answer }}<div v-if="turn.sources?.length" class="expert-sources"><a v-for="source in turn.sources" :key="source.url" :href="source.url" target="_blank" rel="noopener noreferrer">{{ source.title }}</a></div></div>
@@ -57,8 +57,8 @@ async function send() {
     <el-alert v-if="error" :title="error" type="error" :closable="false"/>
     <p v-if="training" class="training-review-context">{{ $t('当前问题关联本次训练指标，失败后可直接重试。') }}<el-button v-if="!waiting" text @click="training=null">{{ $t('取消关联') }}</el-button></p>
     <form class="expert-form" @submit.prevent="send">
-      <el-input v-model="question" :readonly="voiceBusy" type="textarea" :rows="2" maxlength="3000" show-word-limit placeholder="例如：如何进行双手同时敲击？（Enter 发送，Shift+Enter 换行）" @keydown="onQuestionKeydown" />
-      <el-button type="primary" native-type="submit" :disabled="waiting || voiceBusy || !question.trim()" :loading="waiting">发送</el-button>
+      <el-input v-model="question" :readonly="voiceBusy" type="textarea" :rows="2" maxlength="3000" show-word-limit :placeholder="$t('例如：如何进行双手同时敲击？（Enter 发送，Shift+Enter 换行）')" @keydown="onQuestionKeydown" />
+      <el-button type="primary" native-type="submit" :disabled="waiting || voiceBusy || !question.trim()" :loading="waiting">{{ $t('发送') }}</el-button>
     </form>
     <VoiceInput v-model="question" :disabled="waiting" @busy="voiceBusy=$event" />
    </section>

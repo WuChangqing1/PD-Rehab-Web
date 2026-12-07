@@ -1,0 +1,112 @@
+{
+  "frontend": {
+    "passed": 436,
+    "failed": 0,
+    "builds": [
+      "root",
+      "/pd-rehab/"
+    ]
+  },
+  "backendFull": {
+    "collected": 663,
+    "passed": 661,
+    "skipped": 2,
+    "failed": 0,
+    "errors": 0
+  },
+  "releaseRecovery": {
+    "passed": 1,
+    "actualReleaseBlockExecutedWithStubbedServices": true
+  },
+  "browser": {
+    "checks": [
+      "new patient number disabled; nurse can open form",
+      "empty name and sex blocked before request",
+      "birthday calculates complete age; age 0 displays estimate without real birthday",
+      "all medication statuses toggle applicable fields without layout space",
+      "new OTHER rehabilitation requires description",
+      "history collapse and keyboard expand preserve form values",
+      "real create API, contacts and symptoms persisted after reload; hidden medication edits not submitted",
+      "contact add/edit/delete survives API and refresh",
+      "historical sex, partial contact, hidden drugs and free history preserved on unrelated edit",
+      "old OTHER questionnaire missing description remains editable without forced new validation",
+      "cancel and unsaved edit warning retain or discard only as chosen",
+      "expert sidebar/header/direct reload highlighting and compact download",
+      "mobile drawer closes on expert navigation and English labels rendered"
+    ],
+    "layouts": [
+      {
+        "width": 1440,
+        "height": 900,
+        "locale": "zh-CN",
+        "overflow": false
+      },
+      {
+        "width": 1366,
+        "height": 768,
+        "locale": "zh-CN",
+        "overflow": false
+      },
+      {
+        "width": 768,
+        "height": 1024,
+        "locale": "zh-CN",
+        "overflow": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "locale": "zh-CN",
+        "overflow": false
+      }
+    ],
+    "consoleErrors": [],
+    "networkFailures": [],
+    "roles": [
+      {
+        "role": "ADMIN",
+        "staffManagement": true,
+        "expert": true
+      },
+      {
+        "role": "DOCTOR",
+        "staffManagement": false,
+        "expert": true
+      },
+      {
+        "role": "NURSE",
+        "staffManagement": false,
+        "expert": true
+      }
+    ],
+    "englishLayouts": [
+      {
+        "width": 1440,
+        "height": 900,
+        "overflow": false
+      },
+      {
+        "width": 1366,
+        "height": 768,
+        "overflow": false
+      },
+      {
+        "width": 768,
+        "height": 1024,
+        "overflow": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "overflow": false
+      }
+    ],
+    "rootFont200NoOverflow": true
+  },
+  "videos": {
+    "count": 8,
+    "allPlayedAndSeeked": true,
+    "orderVerified": true
+  },
+  "production": "pending final release"
+}
