@@ -164,6 +164,7 @@ with engine.connect() as c:
     stamped = c.execute(text("select version_num from alembic_version")).scalar()
 print("CREATED", created)
 print("DOMAIN", len(domain))
+print("CONTACTS", "patient_emergency_contacts" in domain)
 print("STAMPED", stamped)
 """
     full_env = {
@@ -182,9 +183,9 @@ print("STAMPED", stamped)
         )
         assert result.returncode == 0, result.stderr
         assert "CREATED True" in result.stdout
-        # 24 domain tables + 3 external-login tables + incremental index + alembic_version. Seeing alembic_version present in
-        # this count is itself part of the guarantee being tested.
-        assert "DOMAIN 29" in result.stdout, result.stdout
+        # The count includes alembic_version and the additive contacts table.
+        assert "DOMAIN 30" in result.stdout, result.stdout
+        assert "CONTACTS True" in result.stdout, result.stdout
         # Stamped at head, not at the first revision: a database created this way
         # must already include every migration, and the assertion follows the
         # migration files rather than a hard-coded revision id.

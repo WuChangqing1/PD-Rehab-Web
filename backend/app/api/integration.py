@@ -510,7 +510,9 @@ def patient_data(patient_id: str, db: DbSession, user: CurrentUser,
     from app.db.models import (PianoSession, PoseSession, GuidedSongSession,
         TrainingPlan, FingerTappingResult, MicroExpressionResult,
         FunctionalAssessment)
-    access.patient(db, patient_id,user)
+    from app.schemas.patient import EmergencyContactRead
+
+    patient = access.patient(db, patient_id, user)
     parent_ids = select(AssessmentSession.id).where(AssessmentSession.patient_id == patient_id)
     entities = {
         'assessment_sessions': (AssessmentSession, AssessmentSession.patient_id == patient_id),
@@ -538,8 +540,19 @@ def patient_data(patient_id: str, db: DbSession, user: CurrentUser,
                 if isinstance(value, (datetime,)): value = value.isoformat()
                 item[column.name] = value
             output[key].append(item)
-    return {'schema_version': '1.0', 'patient_id': patient_id,
-            'categories': output, 'next_offset': offset + limit if more else None}
+    return {
+        'schema_version': '1.0',
+        'patient_id': patient_id,
+        'profile': {
+            'symptom_description': patient.symptom_description,
+            'emergency_contacts': [
+                EmergencyContactRead.model_validate(contact).model_dump()
+                for contact in patient.emergency_contacts
+            ],
+        },
+        'categories': output,
+        'next_offset': offset + limit if more else None,
+    }
 
 
 class AccessChange(BaseModel):

@@ -13,7 +13,7 @@ from app.services.patient_service import create_patient,soft_delete_patient
 
 def test_automatic_number_api_and_old_clients_remain_compatible(app_client,auth_headers,patient_payload):
     legacy=app_client.post('/api/patients',headers=auth_headers,json=patient_payload).json()
-    reply=app_client.post('/api/patients',headers=auth_headers,json={'name':'自动编号（虚拟）'})
+    reply=app_client.post('/api/patients',headers=auth_headers,json={'name':'自动编号（虚拟）','sex':'MALE'})
     assert reply.status_code==201,reply.text
     auto=reply.json();assert re.fullmatch(r'P\d{6,}',auto['hospital_number'])
     assert str(uuid.UUID(auto['id']))==auto['id']

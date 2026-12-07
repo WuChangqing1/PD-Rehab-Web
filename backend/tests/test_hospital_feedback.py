@@ -7,7 +7,7 @@ from tests.test_staff_accounts import headers
 
 def test_nurse_can_create_and_edit_notes_but_not_delete_or_manage_staff(app_client, db, staff_user):
     staff_user.role='NURSE'; db.commit(); h=headers(staff_user)
-    created=app_client.post('/api/patients',headers=h,json={'name':'护理记录','doctor_notes':'初次观察'})
+    created=app_client.post('/api/patients',headers=h,json={'name':'护理记录','sex':'MALE','doctor_notes':'初次观察'})
     assert created.status_code==201,created.text
     row=created.json()
     response=app_client.patch('/api/patients/'+row['id'],headers=h,json={'doctor_notes':'本次观察','expected_updated_at':row['updated_at']})

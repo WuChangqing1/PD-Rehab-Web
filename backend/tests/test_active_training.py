@@ -72,7 +72,7 @@ def test_late_pose_outcome_rechecks_cancellation(db,engine):
     assert session.completed_at is None and session.raw_metrics_json is None
 
 def test_api_clear_is_patient_bound_and_late_events_cannot_mutate_cancelled(app_client,auth_headers):
-    p=app_client.post('/api/patients',json={'name':'小明'},headers=auth_headers).json()
+    p=app_client.post('/api/patients',json={'name':'小明','sex':'MALE'},headers=auth_headers).json()
     r=app_client.post(f"/api/patients/{p['id']}/piano/sessions",json={'mode':'SINGLE_KEY_RHYTHM'},headers=auth_headers).json()
     assert app_client.get(f"/api/patients/{p['id']}/training/active").status_code==401
     assert app_client.delete(f"/api/patients/not-this-patient/training/active/piano/{r['id']}",headers=auth_headers).status_code==404
@@ -82,7 +82,7 @@ def test_api_clear_is_patient_bound_and_late_events_cannot_mutate_cancelled(app_
 def test_parallel_cross_module_start_has_only_one_winner(app_client,auth_headers):
     from concurrent.futures import ThreadPoolExecutor
     from threading import Barrier
-    p=app_client.post('/api/patients',json={'name':'小明'},headers=auth_headers).json()
+    p=app_client.post('/api/patients',json={'name':'小明','sex':'MALE'},headers=auth_headers).json()
     barrier=Barrier(2)
     def start(kind):
         barrier.wait(timeout=5)

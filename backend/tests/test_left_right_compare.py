@@ -151,7 +151,7 @@ def test_comparison_via_api_after_session_creation(app_client, auth_headers):
     """The API path must expose the same empty-but-well-formed summary."""
     patient = app_client.post(
         "/api/patients",
-        json={"hospital_number": "P-LR-2", "name": "API compare patient"},
+        json={"hospital_number": "P-LR-2", "name": "API compare patient", "sex": "MALE"},
         headers=auth_headers,
     ).json()
     session = app_client.post(

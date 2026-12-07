@@ -78,7 +78,11 @@ def test_external_login_upgrade_preserves_every_existing_table_row(tmp_path):
     assert 'mobile_identities' not in original
     migrate('head')
     updated = snapshot()
-    assert set(updated)-set(original) == {'mobile_identities','mobile_login_challenges','mobile_auth_limits','staff_applications'}
+    assert set(updated) - set(original) == {
+        'mobile_identities', 'mobile_login_challenges', 'mobile_auth_limits',
+        'staff_applications', 'patient_emergency_contacts',
+    }
+    assert updated['patient_emergency_contacts']['id'] == []
     assert {t:{c:updated[t][c] for c in original[t]} for t in original} == original
     with sqlite3.connect(path) as db:
         assert db.execute('PRAGMA integrity_check').fetchone() == ('ok',)

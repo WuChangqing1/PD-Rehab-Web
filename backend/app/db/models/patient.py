@@ -13,8 +13,8 @@ from __future__ import annotations
 
 from datetime import date, datetime
 
-from sqlalchemy import Boolean, Date, DateTime, Integer, String, Text
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy import Boolean, Date, DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy.orm import Mapped, mapped_column, relationship as orm_relationship
 
 from app.db.base import Base, Timestamped, UUIDPk
 
@@ -35,9 +35,13 @@ class Patient(Base, UUIDPk, Timestamped):
     age_recorded_on: Mapped[date | None] = mapped_column(Date, nullable=True)
     phone: Mapped[str | None] = mapped_column(String(32), nullable=True)
     address: Mapped[str | None] = mapped_column(String(255), nullable=True)
-    # V1-only additive fields
+    # The legacy columns mirror the first contact for older clients.
     emergency_contact: Mapped[str | None] = mapped_column(String(128), nullable=True)
     emergency_phone: Mapped[str | None] = mapped_column(String(32), nullable=True)
+
+    emergency_contacts: Mapped[list[PatientEmergencyContact]] = orm_relationship(
+        cascade="all, delete-orphan", order_by="PatientEmergencyContact.position"
+    )
 
     # ---- Parkinson related ----
     # DominantHand: LEFT | RIGHT | AMBIDEXTROUS | UNKNOWN
@@ -61,6 +65,7 @@ class Patient(Base, UUIDPk, Timestamped):
     medication_use_status: Mapped[str] = mapped_column(String(16), nullable=False, default="UNKNOWN")
 
     # ---- other medical history ----
+    symptom_description: Mapped[str | None] = mapped_column(Text, nullable=True)
     medical_history: Mapped[str | None] = mapped_column(Text, nullable=True)
     comorbidities: Mapped[str | None] = mapped_column(Text, nullable=True)
     allergies: Mapped[str | None] = mapped_column(Text, nullable=True)
@@ -90,3 +95,15 @@ class Patient(Base, UUIDPk, Timestamped):
         if self.age_years is not None:
             return "SELF_REPORTED"
         return None
+
+
+class PatientEmergencyContact(Base, UUIDPk):
+    __tablename__ = "patient_emergency_contacts"
+
+    patient_id: Mapped[str] = mapped_column(
+        ForeignKey("patients.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    position: Mapped[int] = mapped_column(Integer, nullable=False)
+    name: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    relationship: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    phone: Mapped[str | None] = mapped_column(String(32), nullable=True)

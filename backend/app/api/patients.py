@@ -11,7 +11,7 @@ from fastapi import APIRouter, Query, status
 from app.api.deps import CurrentUser, DbSession
 from app.schemas.common import Page, PageParams
 from app.schemas.patient import (
-    PatientCreate,
+    WebPatientCreate,
     PatientListItem,
     PatientRead,
     PatientUpdate,
@@ -80,7 +80,7 @@ def list_patients(
     status_code=status.HTTP_201_CREATED,
     summary="新增患者",
 )
-def create_patient(payload: PatientCreate, db: DbSession, user: CurrentUser) -> PatientRead:
+def create_patient(payload: WebPatientCreate, db: DbSession, user: CurrentUser) -> PatientRead:
     patient = patient_service.create_patient(db, payload, created_by=user.id)
     audit_service.record(
         db,
@@ -102,7 +102,7 @@ def get_patient(patient_id: str, db: DbSession, user: CurrentUser) -> PatientRea
 def update_patient(
     patient_id: str, payload: PatientUpdate, db: DbSession, user: CurrentUser
 ) -> PatientRead:
-    patient = patient_service.update_patient(db, patient_id, payload)
+    patient = patient_service.update_patient(db, patient_id, payload, web=True)
     audit_service.record(
         db,
         staff_user_id=user.id,

@@ -149,7 +149,7 @@ def test_revoked_device_cannot_read_existing_job(app_client,auth_headers,db,staf
 
 def test_hidden_patient_number_is_still_globally_unique(app_client,auth_headers,db):
     p=patient(db)
-    response=app_client.post('/api/patients',headers=auth_headers,json={'hospital_number':p.hospital_number,'name':'New QA'})
+    response=app_client.post('/api/patients',headers=auth_headers,json={'hospital_number':p.hospital_number,'name':'New QA','sex':'MALE'})
     assert response.status_code==409,response.text
 
 
