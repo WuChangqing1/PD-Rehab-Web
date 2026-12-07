@@ -20,6 +20,7 @@ import OptionalValue from '@/components/OptionalValue.vue'
 import { notifyError } from '@/api/client'
 import { usePatientContextStore } from '@/stores/patientContext'
 import { exerciseName } from '@/pose/exercises'
+import { estimatedBirthYears, patientEmergencyContacts } from '@/patients/editState'
 import { parseRehabHistory, rehabSummary } from '@/patients/rehabQuestionnaire'
 import { practiceLabel } from '@/piano/catalogue'
 import type { AssessmentSession, Patient, PianoSession, PoseSession } from '@/types'
@@ -93,10 +94,28 @@ watch(patientId,async () => {
   if (patient.value) await store.select(patient.value.id)
 },{immediate:true})
 onBeforeUnmount(()=>loadRequest++)
-const basicFields=computed(()=>patient.value?[
- ['姓名',displayPatientName(patient.value.name)],['性别',SEX_LABELS[patient.value.sex]??patient.value.sex],
- ['出生日期',patient.value.birthday?formatDate(patient.value.birthday):null],['年龄',patientAgeDetail(patient.value)],['联系电话',patient.value.phone],['联系地址',patient.value.address],['紧急联系人',patient.value.emergency_contact],['紧急联系电话',patient.value.emergency_phone]
- ]:[])
+const basicFields=computed(()=>{
+ const record=patient.value
+ if(!record)return []
+ const range=!record.birthday&&estimatedBirthYears(record.age_years,record.age_recorded_on??null)
+ return [
+  ['患者编号',record.hospital_number],['姓名',displayPatientName(record.name)],['性别',SEX_LABELS[record.sex]??record.sex],
+  ['出生日期',record.birthday?formatDate(record.birthday):null],['年龄',patientAgeDetail(record)],
+  ...(range?[['估算出生年份',range.join('–')+' · '+t('根据年龄推算，仅供参考，实际出生日期待核实')]]:[]),
+  ['联系电话',record.phone],['联系地址',record.address],
+ ]
+})
+const contacts=computed(()=>patient.value?patientEmergencyContacts({...patient.value}):[])
+const medicationFields=computed(()=>{
+ const record=patient.value
+ if(!record)return []
+ const fields=[
+  ['开关期状态',record.medication_state==='UNKNOWN'?null:MEDICATION_LABELS[record.medication_state]],
+  ['帕金森相关用药',record.current_medications],
+  ['末次用药时间',record.last_medication_time?formatDateTime(record.last_medication_time):null],
+ ]
+ return record.medication_use_status==='USING'?fields:fields.filter(([,value])=>value)
+})
 function visibleNotes(value:string|null|undefined){
  try{const data=JSON.parse(value||'{}');if(data.demo_dataset==='followup-showcase-v1'&&data.clinical_data===false)return null}catch{/* Ordinary clinician text remains visible. */}
  return displayRecordNote(value)
@@ -105,9 +124,10 @@ const medicalFields=computed(()=>{
  if(!patient.value)return []
  const rehab=parseRehabHistory(patient.value.rehab_history)
  return [
- ['惯用手',patient.value.dominant_hand==='UNKNOWN'?null:DOMINANT_HAND_LABELS[patient.value.dominant_hand]],['主要受累侧',patient.value.affected_side==='UNKNOWN'?null:AFFECTED_SIDE_LABELS[patient.value.affected_side]],['起病侧',patient.value.onset_side==='UNKNOWN'?null:ONSET_SIDE_LABELS[patient.value.onset_side]],
+ ['症状描述',patient.value.symptom_description],['惯用手',patient.value.dominant_hand==='UNKNOWN'?null:DOMINANT_HAND_LABELS[patient.value.dominant_hand]],['主要受累侧',patient.value.affected_side==='UNKNOWN'?null:AFFECTED_SIDE_LABELS[patient.value.affected_side]],['起病侧',patient.value.onset_side==='UNKNOWN'?null:ONSET_SIDE_LABELS[patient.value.onset_side]],
  ['帕金森病首诊日期',patient.value.diagnosis_date?formatDate(patient.value.diagnosis_date):null],['病程',patient.value.disease_duration_years!=null?`${patient.value.disease_duration_years} 年`:null],['当前分期',patient.value.current_stage],
- ['开关期状态',MEDICATION_LABELS[patient.value.medication_state]],['用药情况',patient.value.medication_use_status==='UNKNOWN'?null:MEDICATION_USE_STATUS_LABELS[patient.value.medication_use_status]],['帕金森相关用药',patient.value.current_medications],['末次用药时间',patient.value.last_medication_time?formatDateTime(patient.value.last_medication_time):null],
+ ['用药情况',MEDICATION_USE_STATUS_LABELS[patient.value.medication_use_status]],
+ ...(patient.value.medication_use_status==='USING'?medicationFields.value:[]),
  ['既往病史',patient.value.medical_history],['合并症',patient.value.comorbidities],['过敏史',patient.value.allergies],['手术史',patient.value.surgery_history],['康复史',rehab.text||null],['康复问卷',rehabSummary(rehab.answers,t)],['备注',visibleNotes(patient.value.doctor_notes)]
  ]})
 const activities=computed(()=>[
@@ -134,11 +154,27 @@ const activities=computed(()=>[
 
     <section class="pd-card patient-section">
       <div class="pd-card-header"><h2 class="pd-card-title">{{ $t("基本信息") }}</h2><el-button link type="primary" :icon="basicOpen?ArrowUp:ArrowDown" :aria-expanded="basicOpen" aria-controls="patient-basic" :aria-label="$t(basicOpen?'收起基本信息':'展开基本信息')" @click="basicOpen=!basicOpen">{{ $t(basicOpen?'收起':'展开') }}</el-button></div>
-      <div v-show="basicOpen" id="patient-basic" class="pd-card-body"><dl class="record-values"><div v-for="[label,value] in basicFields" :key="String(label)"><dt>{{ $t(label) }}</dt><dd><OptionalValue :value="value" :localize="['性别','年龄'].includes(String(label))"/></dd></div></dl></div>
+      <div v-show="basicOpen" id="patient-basic" class="pd-card-body">
+        <dl class="record-values"><div v-for="[label,value] in basicFields" :key="String(label)"><dt>{{ $t(label) }}</dt><dd><OptionalValue :value="value" :localize="['性别','年龄'].includes(String(label))"/></dd></div></dl>
+        <div v-if="contacts.length" class="record-subsection">
+          <h3>{{ $t('紧急联系人') }}</h3>
+          <dl v-for="(contact,index) in contacts" :key="contact.id ?? index" class="record-values contact-record">
+            <div><dt>{{ $t('联系人姓名') }}</dt><dd><OptionalValue :value="contact.name" /></dd></div>
+            <div><dt>{{ $t('与患者关系') }}</dt><dd><OptionalValue :value="contact.relationship" /></dd></div>
+            <div><dt>{{ $t('紧急联系电话') }}</dt><dd><OptionalValue :value="contact.phone" /></dd></div>
+          </dl>
+        </div>
+      </div>
     </section>
     <section class="pd-card patient-section">
       <div class="pd-card-header"><h2 class="pd-card-title">{{ $t("医疗资料") }}</h2><el-button link type="primary" :icon="medicalOpen?ArrowUp:ArrowDown" :aria-expanded="medicalOpen" aria-controls="patient-medical" :aria-label="$t(medicalOpen?'收起医疗资料':'展开医疗资料')" @click="medicalOpen=!medicalOpen">{{ $t(medicalOpen?'收起':'展开') }}</el-button></div>
-      <div v-show="medicalOpen" id="patient-medical" class="pd-card-body"><dl class="record-values"><div v-for="[label,value] in medicalFields" :key="String(label)"><dt>{{ $t(label) }}</dt><dd><el-tag v-if="label==='开关期状态' && patient" :type="medicationTagType(patient.medication_state)">{{ $t(value) }}</el-tag><OptionalValue v-else :value="value" :localize="['惯用手','主要受累侧','起病侧','病程','用药情况'].includes(String(label))"/></dd></div></dl></div>
+      <div v-show="medicalOpen" id="patient-medical" class="pd-card-body">
+        <dl class="record-values"><div v-for="[label,value] in medicalFields" :key="String(label)"><dt>{{ $t(label) }}</dt><dd><el-tag v-if="label==='开关期状态' && patient && value" :type="medicationTagType(patient.medication_state)">{{ $t(value) }}</el-tag><OptionalValue v-else :value="value" :localize="['惯用手','主要受累侧','起病侧','病程','用药情况'].includes(String(label))"/></dd></div></dl>
+        <div v-if="patient && patient.medication_use_status!=='USING' && medicationFields.length" class="record-subsection">
+          <h3>{{ $t('历史用药资料') }}</h3>
+          <dl class="record-values"><div v-for="[label,value] in medicationFields" :key="String(label)"><dt>{{ $t(label) }}</dt><dd><OptionalValue :value="value" :localize="label==='开关期状态'" /></dd></div></dl>
+        </div>
+      </div>
     </section>
     <section class="pd-card patient-section">
       <div class="pd-card-header"><h2 class="pd-card-title">{{ $t("最近活动") }}</h2><el-button link type="primary" @click="router.push({name:'follow-up',query:{patientId}})">{{ $t("查看全部记录") }}</el-button></div>
@@ -165,6 +201,9 @@ const activities=computed(()=>[
 .record-values>div { display:grid;grid-template-columns:130px minmax(0,1fr);gap:12px;align-items:start;min-width:0; }
 .record-values dt { color:var(--pd-text-secondary);font-size:14px; }
 .record-values dd { margin:0;font-size:14px;overflow-wrap:anywhere;white-space:pre-wrap; }
+.record-subsection { margin-top:20px; padding-top:16px; border-top:1px solid var(--pd-border); }
+.record-subsection h3 { margin:0 0 12px; font-size:16px; }
+.contact-record + .contact-record { margin-top:14px; padding-top:14px; border-top:1px solid var(--pd-border); }
 .record-item { padding:14px 0;border-bottom:1px solid var(--pd-border);font-size:14px; }
 .record-item:last-child { border-bottom:0; }
 .record-item p { margin:6px 0;color:var(--pd-text-secondary); }

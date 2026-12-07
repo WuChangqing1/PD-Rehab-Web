@@ -14,6 +14,7 @@ export interface RehabAnswers {
   contact: RehabContact | null
   types: RehabType[]
   frequency: RehabFrequency | null
+  otherDescription?: string
 }
 
 export const REHAB_ENVELOPE_HINT = '[结构化问卷记录，请使用新版网页查看]'
@@ -65,6 +66,7 @@ export function normalizeRehabAnswers(input: Partial<RehabAnswers> | null | unde
     contact: isContact(source.contact) ? source.contact : null,
     types: REHAB_TYPE_ORDER.filter((type) => types.includes(type)),
     frequency: isFrequency(source.frequency) ? source.frequency : null,
+    ...(types.includes('OTHER') && source.otherDescription ? {otherDescription:source.otherDescription} : {}),
   }
 }
 
@@ -95,9 +97,10 @@ export function parseRehabHistory(raw: unknown): { text: string; answers: RehabA
   }
 
   const record = parsed as Record<string, unknown>
-  const supported = record.v === 1 && Object.keys(record).every(k => ['v','contact','types','frequency'].includes(k))
-    && (record.contact === undefined || isContact(record.contact))
-    && (record.frequency === undefined || isFrequency(record.frequency))
+  const supported = record.v === 1 && Object.keys(record).every(k => ['v','contact','types','frequency','otherDescription'].includes(k))
+    && (record.contact == null || isContact(record.contact))
+    && (record.frequency == null || isFrequency(record.frequency))
+    && (record.otherDescription === undefined || typeof record.otherDescription === 'string')
     && (record.types === undefined || Array.isArray(record.types) && record.types.every(v => REHAB_TYPE_ORDER.includes(v)))
   if (!supported) return {text:value,answers:emptyRehabAnswers()}
   let text = value.slice(0, hintIndex)
@@ -110,6 +113,7 @@ export function parseRehabHistory(raw: unknown): { text: string; answers: RehabA
       contact: record.contact as RehabContact | null,
       types: record.types as RehabType[] | undefined,
       frequency: record.frequency as RehabFrequency | null,
+      otherDescription: record.otherDescription as string | undefined,
     }),
   }
 }
@@ -124,8 +128,10 @@ export function composeRehabHistory(text: unknown, answers: RehabAnswers): strin
   if (normalized.contact) payload.contact = normalized.contact
   if (normalized.types.length) payload.types = normalized.types
   if (normalized.frequency) payload.frequency = normalized.frequency
-  const separator = freeText.trim() ? '\n\n' : ''
-  return `${freeText}${separator}${REHAB_ENVELOPE_HINT}\n${REHAB_MARKER_START}${JSON.stringify(payload)}${REHAB_MARKER_END}`
+  if (normalized.otherDescription) payload.otherDescription = normalized.otherDescription
+  const encoded = JSON.stringify(payload).replaceAll('[[', '\\u005b[')
+  const separator = freeText ? '\n\n' : ''
+  return `${freeText}${separator}${REHAB_ENVELOPE_HINT}\n${REHAB_MARKER_START}${encoded}${REHAB_MARKER_END}`
 }
 
 /** Human-readable one-line summary for the detail page; null when unanswered. */
@@ -133,6 +139,7 @@ export function rehabSummary(answers: RehabAnswers, translate:(value:string)=>st
   const parts: string[] = []
   if (answers.contact) parts.push(`${translate('接触过康复')}：${translate(REHAB_CONTACT_LABELS[answers.contact])}`)
   if (answers.types.length) parts.push(`${translate('训练类型')}：${answers.types.map((type) => translate(REHAB_TYPE_LABELS[type])).join('、')}`)
+  if (answers.types.includes('OTHER') && answers.otherDescription) parts.push(`${translate('其他训练说明')}：${answers.otherDescription}`)
   if (answers.frequency) parts.push(`${translate('频次')}：${translate(REHAB_FREQUENCY_LABELS[answers.frequency])}`)
   return parts.length ? parts.join('；') : null
 }

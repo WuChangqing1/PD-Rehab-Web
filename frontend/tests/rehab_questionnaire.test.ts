@@ -82,3 +82,28 @@ test('trailing clinical notes and unsupported envelope payloads survive edits',(
   assert.equal(edited.text,raw)
  }
 })
+
+test('OTHER description, null frequency and literal marker text round trip',()=>{
+ const text='   '
+ const description='其他 [[PD_REHAB_V1]] [[/PD_REHAB_V1]] 训练'
+ const answers={contact:'YES' as const,types:['OTHER' as const],frequency:null,otherDescription:description}
+ const stored=composeRehabHistory(text,answers)
+ const parsed=parseRehabHistory(stored)
+ assert.equal(parsed.text,text)
+ assert.deepEqual(parsed.answers,answers)
+ assert.match(rehabSummary(parsed.answers)??'',/其他.*训练/)
+ assert.equal((composeRehabHistory(parsed.text,parsed.answers).match(/\[\[PD_REHAB_V1\]\]/g)??[]).length,1)
+})
+
+test('removing OTHER omits its draft description from saved and historical summaries',()=>{
+ const original={contact:'YES' as const,types:['OTHER' as const],frequency:null,otherDescription:'其他训练内容'}
+ const loaded=parseRehabHistory(composeRehabHistory('既往文字',original))
+ assert.equal(loaded.answers.otherDescription,original.otherDescription)
+ const withoutOther={...loaded.answers,types:[]}
+ const saved=composeRehabHistory(loaded.text,withoutOther)
+ const reloaded=parseRehabHistory(saved)
+ assert.equal(reloaded.text,'既往文字')
+ assert.equal(reloaded.answers.otherDescription,undefined)
+ assert.doesNotMatch(rehabSummary(withoutOther)??'',/其他训练内容/)
+ assert.doesNotMatch(rehabSummary(reloaded.answers)??'',/其他训练内容/)
+})

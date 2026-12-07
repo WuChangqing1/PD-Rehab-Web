@@ -9,12 +9,12 @@ import {computed,onBeforeUnmount,onMounted,reactive,ref,watch} from 'vue'
 import {onBeforeRouteLeave,onBeforeRouteUpdate,useRoute,useRouter} from 'vue-router'
 import {ElMessage,ElMessageBox} from 'element-plus'
 import type {FormInstance,FormRules} from 'element-plus'
-import {ArrowLeft,Check} from '@element-plus/icons-vue'
+import {ArrowDown,ArrowLeft,ArrowRight,Check} from '@element-plus/icons-vue'
 import {patientApi} from '@/api'
 import {notifyError} from '@/api/client'
-import type {Patient} from '@/types'
+import type {EmergencyContact,Patient} from '@/types'
 import {MEDICATION_LABELS} from '@/utils/format'
-import {createPatientForm,loadPatientForm,buildPatientPatch,applyBirthday,applyAgeYears,type PatientForm} from '@/patients/editState'
+import {createPatientForm,loadPatientForm,buildPatientPatch,applyBirthday,applyAgeYears,snapshotPatientForm,completeAge,estimatedBirthYears,patientLocalDate,patientSexIsValid,emergencyContactIsValid,type PatientForm} from '@/patients/editState'
 import {MEDICATION_CATALOG_SOURCE,MEDICATION_CATALOG_VERSION,searchMedications} from '@/patients/medicationCatalog'
 import {composeRehabHistory,emptyRehabAnswers,parseRehabHistory,type RehabAnswers,type RehabContact,type RehabFrequency,type RehabType} from '@/patients/rehabQuestionnaire'
 const route=useRoute(),router=useRouter()
@@ -22,7 +22,7 @@ const patientId=computed(()=>typeof route.params.id==='string'?route.params.id:n
 const isEdit=computed(()=>!!patientId.value)
 const formRef=ref<FormInstance>(),loading=ref(false),saving=ref(false),loadError=ref<string|null>(null)
 const form=reactive<PatientForm>(createPatientForm()),snapshot=ref<PatientForm>(createPatientForm())
-const loadedVersion=ref<string|null>(null),initialSex=ref('UNKNOWN')
+const loadedVersion=ref<string|null>(null),initialSex=ref<string>()
 const medicationChoices=computed({get:()=>String(form.current_medications??'').split('；').filter(Boolean),set:(values:string[])=>{form.current_medications=values.join('；')}})
 const medicationQuery=ref('')
 // Keep selected names in the option list so legacy or hand-typed drugs still
@@ -31,30 +31,71 @@ const medicationOptions=computed(()=>[...new Set([...searchMedications(medicatio
 function filterMedicationOptions(query:string){medicationQuery.value=query}
 const historyOptions=['高血压','糖尿病','血脂异常','骨质疏松']
 const rehabText=ref(''),rehabState=reactive<RehabAnswers>(emptyRehabAnswers())
-function resetRehab(raw:unknown){const parsed=parseRehabHistory(raw);rehabText.value=parsed.text;Object.assign(rehabState,parsed.answers)}
-function syncRehab(){form.rehab_history=composeRehabHistory(rehabText.value,rehabState)}
+const originalRehab=ref(parseRehabHistory(''))
+let originalRehabRaw:unknown=''
+function resetRehab(raw:unknown){
+ const parsed=parseRehabHistory(raw)
+ originalRehabRaw=raw;originalRehab.value=parsed;rehabText.value=parsed.text
+ Object.assign(rehabState,{otherDescription:undefined,...parsed.answers,types:[...parsed.answers.types]})
+}
+function syncRehab(){
+ const current=composeRehabHistory(rehabText.value,rehabState)
+ const baseline=composeRehabHistory(originalRehab.value.text,originalRehab.value.answers)
+ form.rehab_history=current===baseline?originalRehabRaw:current
+}
 function onRehabTextInput(value:unknown){rehabText.value=String(value??'');syncRehab()}
 const rehabContact=computed({get:()=>rehabState.contact??'',set:(value:string)=>{rehabState.contact=(value||null) as RehabContact|null;syncRehab()}})
-const rehabTypes=computed({get:()=>rehabState.types as string[],set:(values:string[])=>{rehabState.types=values as RehabType[];syncRehab()}})
-const rehabFrequency=computed({get:()=>rehabState.frequency??'',set:(value:string)=>{rehabState.frequency=(value||null) as RehabFrequency|null;syncRehab()}})
-const historyOpen=computed(()=>['medical_history','comorbidities','allergies','surgery_history','rehab_history'].some(key=>!!form[key]))
+const rehabOtherAdded=ref(false)
+const rehabTypes=computed({get:()=>rehabState.types as string[],set:(values:string[])=>{
+ if(!rehabState.types.includes('OTHER')&&values.includes('OTHER'))rehabOtherAdded.value=true
+ rehabState.types=values as RehabType[]
+ syncRehab()
+}})
+const rehabFrequency=computed({get:()=>rehabState.frequency??'UNKNOWN',set:(value:RehabFrequency)=>{rehabState.frequency=value;syncRehab()}})
+function setOtherDescription(value:unknown){rehabState.otherDescription=String(value??'');syncRehab()}
+const historyOpen=ref(false)
+function updateHistoryOpen(event:Event){historyOpen.value=(event.currentTarget as HTMLDetailsElement).open}
+const contacts=computed(()=>form.emergency_contacts as EmergencyContact[])
+let nextContactKey=0
+const contactKeys=ref<number[]>([])
+function addContact(){contacts.value.push({name:null,relationship:null,phone:null});contactKeys.value.push(++nextContactKey)}
+function removeContact(index:number){contacts.value.splice(index,1);contactKeys.value.splice(index,1)}
+function contactIsUnchanged(contact:EmergencyContact){
+ return (snapshot.value.emergency_contacts as EmergencyContact[]).some(previous=>
+  previous.id===contact.id&&previous.name===contact.name&&previous.relationship===contact.relationship&&previous.phone===contact.phone)
+}
 function choose(key:string,choice:string,value:unknown){form[key]=toggleChoice(form[key],choice,Boolean(value))}
+const displayedAge=computed(()=>form.birthday?completeAge(String(form.birthday)):form.age_years as number|null)
+const birthYears=computed(()=>{
+ if(form.birthday)return null
+ const unchanged=form.age_years===snapshot.value.age_years&&form.birthday===snapshot.value.birthday
+ const recordedOn=typeof form.age_recorded_on==='string'?form.age_recorded_on:null
+ return estimatedBirthYears(form.age_years,unchanged?recordedOn:undefined)
+})
+function futureBirthday(date:Date){return patientLocalDate(date)>patientLocalDate()}
 function onBirthdayChange(value:string|null){applyBirthday(form,value)}
 function onAgeChange(value:number|null|undefined){applyAgeYears(form,value)}
 const dirty=computed(()=>Object.keys(buildPatientPatch(form,snapshot.value)).length>0)
 let loadRequest=0
-const rules=computed<FormRules>(()=>({name:[{required:true,whitespace:true,message:t('请输入姓名'),trigger:'blur'}]}))
+const rules=computed<FormRules>(()=>({
+ name:[{required:true,whitespace:true,message:t('请输入姓名'),trigger:'blur'}],
+ sex:[{required:true,validator:(_rule,value,callback)=>callback(patientSexIsValid(value,initialSex.value)?undefined:new Error(t('请选择男或女'))),trigger:'change'}],
+ birthday:[{validator:(_rule,value,callback)=>callback(!value||completeAge(String(value))!==null?undefined:new Error(t('请输入有效且不晚于今天的出生日期'))),trigger:'change'}],
+}))
 async function loadPatient(){
  const id=patientId.value,request=++loadRequest
  loading.value=false;loadError.value=null;loadedVersion.value=null
- Object.assign(form,createPatientForm());resetRehab(form.rehab_history);snapshot.value={...form}
+ Object.assign(form,createPatientForm());resetRehab(form.rehab_history);snapshot.value=snapshotPatientForm(form)
+ initialSex.value=undefined;historyOpen.value=false;rehabOtherAdded.value=false;contactKeys.value=[]
  if(!id)return
  loading.value=true
  try{
   const patient=await patientApi.get(id)
   if(request!==loadRequest||id!==patientId.value)return
   Object.assign(form,loadPatientForm(patient as unknown as Record<string,unknown>));resetRehab(form.rehab_history)
-  snapshot.value={...form};loadedVersion.value=patient.updated_at;initialSex.value=patient.sex
+  snapshot.value=snapshotPatientForm(form);loadedVersion.value=patient.updated_at;initialSex.value=patient.sex
+  contactKeys.value=contacts.value.map(()=>++nextContactKey)
+  historyOpen.value=['medical_history','comorbidities','allergies','surgery_history','rehab_history'].some(key=>!!form[key])
  }catch(error){if(request===loadRequest)loadError.value=notifyError(error,'无法加载患者信息。').message}
  finally{if(request===loadRequest)loading.value=false}
 }
@@ -63,16 +104,23 @@ async function submit(){
  saving.value=true
  try{
   const valid=await formRef.value?.validate().catch(()=>false);if(!valid)return
+  if(contacts.value.some(contact=>!contactIsUnchanged(contact)&&!emergencyContactIsValid(contact))){
+   ElMessage.warning(t('请填写新增或已修改联系人的姓名、关系和有效电话'));return
+  }
+  if(rehabState.contact!==null&&rehabState.types.includes('OTHER')&&
+   (rehabOtherAdded.value||(rehabState.otherDescription??'')!==(originalRehab.value.answers.otherDescription??''))&&!rehabState.otherDescription?.trim()){
+   historyOpen.value=true;ElMessage.warning(t('请填写其他训练说明'));return
+  }
   const payload=patientPayloadFor(auth.user?.role,buildPatientPatch(form,isEdit.value?snapshot.value:undefined))
   if(isEdit.value&&!Object.keys(payload).length){ElMessage.info(t('没有需要保存的修改'));return}
   if(isEdit.value){
    try{await ElMessageBox.confirm(t('确认要保存本次档案的修改内容？'),t('确认保存'),{confirmButtonText:t('确认保存'),cancelButtonText:t('取消'),type:'warning'})}catch{return}
    const updated=await patientApi.update(patientId.value!,{...payload,...(loadedVersion.value?{expected_updated_at:loadedVersion.value}:{})} as Partial<Patient>&{expected_updated_at?:string})
-   loadedVersion.value=updated.updated_at;snapshot.value={...form};ElMessage.success(t('已保存编辑'))
+   loadedVersion.value=updated.updated_at;snapshot.value=snapshotPatientForm(form);ElMessage.success(t('已保存编辑'))
    await router.push({name:'patient-detail',params:{id:updated.id}})
   }else{
    const created=await patientApi.create(payload as Partial<Patient>)
-   snapshot.value={...form};ElMessage.success(t('已创建患者'))
+   snapshot.value=snapshotPatientForm(form);ElMessage.success(t('已创建患者'))
    await router.push({name:'patient-detail',params:{id:created.id}})
   }
  }catch(error){notifyError(error,'保存失败，编辑内容已保留。')}
@@ -118,67 +166,73 @@ onBeforeUnmount(()=>{loadRequest++;window.removeEventListener('beforeunload',bef
     >
       <div class="pd-card">
         <div class="pd-card-header"><span class="pd-card-title">{{ $t("基本信息") }}</span></div>
-        <div class="pd-card-body pd-grid pd-grid-2">
-          <el-form-item :label="$t('患者编号')" prop="hospital_number">
-            <el-input v-if="isEdit" :model-value="form.hospital_number as string" readonly class="patient-number-readonly" :aria-label="$t('患者编号（只读）')"/><span v-else class="pd-muted">{{ $t("创建后由系统自动分配") }}</span>
+        <div class="pd-card-body patient-basic">
+          <el-form-item :label="$t('患者编号')" class="patient-number" required>
+            <el-input :model-value="form.hospital_number as string" disabled :placeholder="$t('系统自动生成')" />
+            <div v-if="!isEdit" class="field-help">{{ $t('创建后由系统自动分配') }}</div>
           </el-form-item>
-          <el-form-item :label="$t('姓名')" prop="name">
-            <el-input v-model="form.name as string" :placeholder="$t('患者姓名')" />
-          </el-form-item>
-          <el-form-item :label="$t('性别')">
-            <el-select v-model="form.sex as string" style="width: 100%">
-              <el-option :label="$t('男')" value="MALE" />
-              <el-option :label="$t('女')" value="FEMALE" />
-              <el-option v-if="isEdit && initialSex==='OTHER'" :label="$t('其他（历史值）')" value="OTHER" />
-              <el-option :label="$t('未知')" value="UNKNOWN" />
-            </el-select>
-          </el-form-item>
-          <el-form-item :label="$t('出生日期')">
-            <el-date-picker
-              :model-value="form.birthday as string"
-              @update:model-value="onBirthdayChange"
-              type="date"
-              :editable="true"
-              :disabled="form.age_years!=null"
-              value-format="YYYY-MM-DD"
-              :placeholder="$t(form.age_years!=null?'已按年龄记录，清空年龄后可填写日期':'可直接输入 YYYY-MM-DD')"
-              style="width: 100%"
-            />
-          </el-form-item>
-          <el-form-item :label="$t('年龄（岁）')">
-            <el-input-number
-              :model-value="(form.age_years as number | null) ?? undefined"
-              @update:model-value="onAgeChange"
-              :min="0"
-              :max="120"
-              :precision="0"
-              :controls="false"
-              :disabled="!!form.birthday"
-              :placeholder="$t('仅当不知道出生日期时填写')"
-              style="width: 100%"
-            />
-            <div class="pd-muted" style="font-size:12px;line-height:1.4">{{ $t(form.birthday?'已有出生日期，年龄自动计算':'仅当不知道出生日期时填写，按录入当天记录') }}</div>
-          </el-form-item>
-          <el-form-item :label="$t('联系电话')">
-            <el-input v-model="form.phone as string" />
-          </el-form-item>
-          <details class="wide-field form-details"><summary>{{ $t('补充联系方式') }}</summary><div class="pd-grid pd-grid-2">
-          <el-form-item :label="$t('联系地址')">
-            <el-input v-model="form.address as string" />
-          </el-form-item>
-          <el-form-item :label="$t('紧急联系人')">
-            <el-input v-model="form.emergency_contact as string" />
-          </el-form-item>
-          <el-form-item :label="$t('紧急联系电话')">
-            <el-input v-model="form.emergency_phone as string" />
-          </el-form-item>
-          </div></details>
+          <div class="patient-basic-row patient-identity">
+            <el-form-item :label="$t('姓名')" prop="name">
+              <el-input v-model="form.name as string" :placeholder="$t('患者姓名')" />
+            </el-form-item>
+            <el-form-item :label="$t('性别')" prop="sex">
+              <el-select v-model="form.sex as string" :placeholder="$t('请选择男或女')">
+                <el-option :label="$t('男')" value="MALE" />
+                <el-option :label="$t('女')" value="FEMALE" />
+                <el-option v-if="isEdit && initialSex==='OTHER'" :label="$t('其他（历史值）')" value="OTHER" disabled />
+                <el-option v-if="isEdit && initialSex==='UNKNOWN'" :label="$t('未知（历史值）')" value="UNKNOWN" disabled />
+              </el-select>
+            </el-form-item>
+            <el-form-item :label="$t('年龄（岁）')">
+              <el-input-number
+                :model-value="displayedAge ?? undefined" @change="onAgeChange"
+                :min="0" :max="120" :precision="0" :controls="false" style="width:100%"
+              />
+              <div v-if="birthYears" class="field-help">
+                {{ $t('估算出生年份') }} {{ birthYears.join('–') }}<br />{{ $t('根据年龄推算，仅供参考，实际出生日期待核实') }}
+              </div>
+              <div v-else-if="form.birthday" class="field-help">{{ $t('已有出生日期，年龄自动计算') }}</div>
+            </el-form-item>
+            <el-form-item :label="$t('出生日期')" prop="birthday">
+              <el-date-picker
+                :model-value="form.birthday as string" @update:model-value="onBirthdayChange"
+                type="date" :editable="true" :disabled-date="futureBirthday" value-format="YYYY-MM-DD"
+                :placeholder="$t('可直接输入 YYYY-MM-DD')" style="width:100%"
+              />
+            </el-form-item>
+          </div>
+          <div class="patient-basic-row patient-address">
+            <el-form-item :label="$t('联系电话')">
+              <el-input v-model="form.phone as string" />
+            </el-form-item>
+            <el-form-item :label="$t('联系地址')">
+              <el-input v-model="form.address as string" />
+            </el-form-item>
+          </div>
+        </div>
+      </div>
+
+      <div class="pd-card">
+        <div class="pd-card-header">
+          <span class="pd-card-title">{{ $t('紧急联系人') }}</span>
+          <el-button native-type="button" @click="addContact">{{ $t('添加联系人') }}</el-button>
+        </div>
+        <div v-if="contacts.length" class="pd-card-body contact-list">
+          <div v-for="(contact,index) in contacts" :key="contactKeys[index]" class="emergency-contact-row">
+            <el-form-item :label="$t('联系人姓名')" required><el-input v-model="contact.name" maxlength="128" /></el-form-item>
+            <el-form-item :label="$t('与患者关系')" required><el-input v-model="contact.relationship" maxlength="128" /></el-form-item>
+            <el-form-item :label="$t('紧急联系电话')" required><el-input v-model="contact.phone" type="tel" maxlength="32" /></el-form-item>
+            <el-button text type="danger" native-type="button" @click="removeContact(index)">{{ $t('移除联系人') }}</el-button>
+          </div>
         </div>
       </div>
 
       <div class="pd-card">
         <div class="pd-card-header"><span class="pd-card-title">{{ $t("帕金森相关信息") }}</span></div>
         <div class="pd-card-body pd-grid pd-grid-2">
+          <el-form-item :label="$t('症状描述')" class="wide-field">
+            <el-input v-model="form.symptom_description as string" type="textarea" :rows="3" />
+          </el-form-item>
           <el-form-item :label="$t('惯用手')">
             <el-select v-model="form.dominant_hand as string" style="width: 100%">
               <el-option :label="$t('左手')" value="LEFT" />
@@ -221,16 +275,17 @@ onBeforeUnmount(()=>{loadRequest++;window.removeEventListener('beforeunload',bef
       </div>
 
       <div class="pd-card"><div class="pd-card-header"><span class="pd-card-title">{{ $t('用药信息') }}</span></div><div class="pd-card-body pd-grid pd-grid-2">
-          <el-form-item :label="$t('开关期状态')">
-            <el-select v-model="form.medication_state as string" style="width: 100%">
-              <el-option v-for="(label,value) in MEDICATION_LABELS" :key="value" :label="$t(label)" :value="value"/>
-            </el-select>
-          </el-form-item>
           <el-form-item :label="$t('用药情况')">
             <el-select v-model="form.medication_use_status as string" style="width: 100%">
               <el-option :label="$t('正在用药')" value="USING" />
               <el-option :label="$t('未用药')" value="NOT_USING" />
               <el-option :label="$t('不明确/未记录')" value="UNKNOWN" />
+            </el-select>
+          </el-form-item>
+          <template v-if="form.medication_use_status==='USING'">
+          <el-form-item :label="$t('开关期状态')">
+            <el-select v-model="form.medication_state as string" style="width: 100%">
+              <el-option v-for="(label,value) in MEDICATION_LABELS" :key="value" :label="$t(label)" :value="value"/>
             </el-select>
           </el-form-item>
           <el-form-item :label="$t('帕金森相关用药')" class="wide-field">
@@ -245,11 +300,15 @@ onBeforeUnmount(()=>{loadRequest++;window.removeEventListener('beforeunload',bef
               style="width: 100%"
             />
           </el-form-item>
+          </template>
       </div></div>
 
-      <details class="pd-card form-details" :open="isEdit && historyOpen">
-        <summary class="pd-card-header"><span class="pd-card-title">{{ $t('补充病史与康复经历') }}</span></summary>
-        <div class="pd-card-body pd-grid pd-grid-2">
+      <details class="pd-card form-details" :open="historyOpen" @toggle="updateHistoryOpen">
+        <summary class="pd-card-header">
+          <el-icon aria-hidden="true"><ArrowDown v-if="historyOpen" /><ArrowRight v-else /></el-icon>
+          <span class="pd-card-title">{{ $t('补充病史与康复经历') }}</span>
+        </summary>
+        <div class="pd-card-body pd-grid history-grid">
           <el-form-item :label="$t('既往病史')">
             <el-input v-model="form.medical_history as string" type="textarea" :rows="2" />
           </el-form-item>
@@ -263,9 +322,8 @@ onBeforeUnmount(()=>{loadRequest++;window.removeEventListener('beforeunload',bef
           <el-form-item :label="$t('手术史')">
             <el-input v-model="form.surgery_history as string" type="textarea" :rows="2" />
           </el-form-item>
-          <el-form-item :label="$t('康复史')">
-            <el-input :model-value="rehabText" @update:model-value="onRehabTextInput" type="textarea" :rows="2" :placeholder="$t('可填写其他康复经历')" />
-          </el-form-item>
+          <div class="rehab-history">
+          <h3>{{ $t('康复史') }}</h3>
           <el-form-item :label="$t('是否接触过康复')" class="wide-field">
             <el-radio-group v-model="rehabContact">
               <el-radio value="YES">{{ $t('是') }}</el-radio>
@@ -274,6 +332,7 @@ onBeforeUnmount(()=>{loadRequest++;window.removeEventListener('beforeunload',bef
               <el-radio value="">{{ $t('未记录') }}</el-radio>
             </el-radio-group>
           </el-form-item>
+          <template v-if="rehabState.contact!==null">
           <el-form-item :label="$t('做过的康复训练类型')" class="wide-field">
             <el-checkbox-group v-model="rehabTypes">
               <el-checkbox value="HOME">{{ $t('居家锻炼') }}</el-checkbox>
@@ -281,22 +340,32 @@ onBeforeUnmount(()=>{loadRequest++;window.removeEventListener('beforeunload',bef
               <el-checkbox value="OTHER">{{ $t('其他训练') }}</el-checkbox>
             </el-checkbox-group>
           </el-form-item>
+          <el-form-item v-if="rehabState.types.includes('OTHER')" :label="$t('其他训练说明')" :required="rehabOtherAdded || (rehabState.otherDescription ?? '') !== (originalRehab.answers.otherDescription ?? '')">
+            <el-input :model-value="rehabState.otherDescription" @update:model-value="setOtherDescription" type="textarea" :rows="2" />
+          </el-form-item>
           <el-form-item :label="$t('可记得的频次或时期')" class="wide-field">
             <el-radio-group v-model="rehabFrequency">
               <el-radio value="DAILY">{{ $t('每天') }}</el-radio>
               <el-radio value="WEEKLY">{{ $t('每周几次') }}</el-radio>
               <el-radio value="OCCASIONAL">{{ $t('偶尔') }}</el-radio>
-              <el-radio value="UNKNOWN">{{ $t('记不清') }}</el-radio>
-              <el-radio value="">{{ $t('未记录') }}</el-radio>
+              <el-radio value="UNKNOWN">{{ $t('记不清或未记录') }}</el-radio>
             </el-radio-group>
           </el-form-item>
 
+          <el-form-item :label="$t('其他康复经历')">
+            <el-input :model-value="rehabText" @update:model-value="onRehabTextInput" type="textarea" :rows="2" :placeholder="$t('可填写其他康复经历')" />
+          </el-form-item>
+          </template>
+          </div>
         </div>
       </details>
 
-      <div class="pd-card"><div class="pd-card-body">          <el-form-item :label="$t('备注')">
-            <el-input v-model="form.doctor_notes as string" type="textarea" :rows="2" />
-          </el-form-item></div></div>
+      <div class="pd-card">
+        <div class="pd-card-header"><span class="pd-card-title">{{ $t('备注') }}</span></div>
+        <div class="pd-card-body">
+          <el-input v-model="form.doctor_notes as string" :aria-label="$t('备注')" type="textarea" :rows="2" />
+        </div>
+      </div>
 
       <div class="form-actions">
         <el-button :icon="ArrowLeft" :disabled="saving" @click="cancelEditing">{{ $t(isEdit?'取消编辑':'取消') }}</el-button>
@@ -310,7 +379,24 @@ onBeforeUnmount(()=>{loadRequest++;window.removeEventListener('beforeunload',bef
 </template>
 
 <style scoped>
-.form-details summary { cursor:pointer; min-height:44px; padding-block:12px; font-weight:600; }
+.form-details summary { cursor:pointer; min-height:44px; padding-block:12px; font-weight:600; display:flex; justify-content:flex-start; gap:12px; list-style:none; }
+.form-details summary::-webkit-details-marker { display:none; }
+.patient-basic, .contact-list, .rehab-history { display:grid; gap:24px; min-width:0; }
+.patient-basic-row, .emergency-contact-row { display:grid; gap:24px; min-width:0; }
+.patient-number { width:min(100%, 260px); }
+.patient-identity { grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.6fr); }
+.patient-address { grid-template-columns:minmax(0,1fr) minmax(0,2fr); }
+.emergency-contact-row { grid-template-columns:repeat(3,minmax(0,1fr)) auto; align-items:end; }
+.history-grid { grid-template-columns:minmax(0,1fr); }
+.rehab-history h3 { margin:0; font-size:inherit; }
+.field-help { width:100%; color:var(--pd-text-secondary); font-size:12px; line-height:1.45; margin-top:6px; }
+@media(max-width:960px) {
+ .patient-identity, .patient-address, .emergency-contact-row { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .emergency-contact-row>.el-button { justify-self:start; }
+}
+@media(max-width:560px) {
+ .patient-basic-row, .emergency-contact-row { grid-template-columns:minmax(0,1fr); gap:18px; }
+}
 .form-details[open]>summary { margin-bottom:12px; }
 .form-details .el-checkbox-group { width:100%; margin-bottom:8px; }
 

@@ -46,6 +46,13 @@ export type AffectedSide = 'LEFT' | 'RIGHT' | 'BILATERAL' | 'UNKNOWN'
 export type OnsetSide = 'LEFT' | 'RIGHT' | 'UNKNOWN'
 export type Hand = 'LEFT' | 'RIGHT'
 
+export interface EmergencyContact {
+  id?: string
+  name: string | null
+  relationship: string | null
+  phone: string | null
+}
+
 export interface Patient {
   id: string
   hospital_number: string
@@ -60,6 +67,8 @@ export interface Patient {
   address: string | null
   emergency_contact: string | null
   emergency_phone: string | null
+  emergency_contacts?: EmergencyContact[]
+  symptom_description?: string | null
   dominant_hand: DominantHand
   affected_side: AffectedSide
   onset_side: OnsetSide

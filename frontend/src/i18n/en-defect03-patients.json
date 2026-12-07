@@ -1,0 +1,19 @@
+{
+  "系统自动生成": "Automatically generated",
+  "请选择男或女": "Select male or female",
+  "请输入有效且不晚于今天的出生日期": "Enter a valid birth date on or before today",
+  "未知（历史值）": "Unknown (historical value)",
+  "估算出生年份": "Estimated birth years",
+  "根据年龄推算，仅供参考，实际出生日期待核实": "Estimated from the reported age for reference only. The actual date of birth is pending verification.",
+  "添加联系人": "Add contact",
+  "联系人姓名": "Contact name",
+  "与患者关系": "Relationship to patient",
+  "移除联系人": "Remove contact",
+  "请填写新增或已修改联系人的姓名、关系和有效电话": "Enter a name, relationship, and valid phone number for each new or edited contact.",
+  "症状描述": "Symptom description",
+  "其他训练说明": "Other training details",
+  "请填写其他训练说明": "Describe the other training.",
+  "记不清或未记录": "Uncertain or unrecorded",
+  "其他康复经历": "Other rehabilitation history",
+  "历史用药资料": "Historical medication information"
+}
