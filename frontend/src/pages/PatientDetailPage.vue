@@ -102,7 +102,7 @@ const basicFields=computed(()=>{
   ['患者编号',record.hospital_number],['姓名',displayPatientName(record.name)],['性别',SEX_LABELS[record.sex]??record.sex],
   ['出生日期',record.birthday?formatDate(record.birthday):null],['年龄',patientAgeDetail(record)],
   ...(range?[['估算出生年份',range.join('–')+' · '+t('根据年龄推算，仅供参考，实际出生日期待核实')]]:[]),
-  ['联系电话',record.phone],['联系地址',record.address],
+  ['联系电话',record.phone],['家庭住址',record.address],
  ]
 })
 const contacts=computed(()=>patient.value?patientEmergencyContacts({...patient.value}):[])

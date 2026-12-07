@@ -205,7 +205,7 @@ onBeforeUnmount(()=>{loadRequest++;window.removeEventListener('beforeunload',bef
             <el-form-item :label="$t('联系电话')">
               <el-input v-model="form.phone as string" />
             </el-form-item>
-            <el-form-item :label="$t('联系地址')">
+            <el-form-item :label="$t('家庭住址')">
               <el-input v-model="form.address as string" />
             </el-form-item>
           </div>
@@ -215,7 +215,7 @@ onBeforeUnmount(()=>{loadRequest++;window.removeEventListener('beforeunload',bef
       <div class="pd-card">
         <div class="pd-card-header">
           <span class="pd-card-title">{{ $t('紧急联系人') }}</span>
-          <el-button native-type="button" @click="addContact">{{ $t('添加联系人') }}</el-button>
+          <el-button native-type="button" @click="addContact">{{ $t('添加紧急联系人') }}</el-button>
         </div>
         <div v-if="contacts.length" class="pd-card-body contact-list">
           <div v-for="(contact,index) in contacts" :key="contactKeys[index]" class="emergency-contact-row">

@@ -108,5 +108,32 @@
     "allPlayedAndSeeked": true,
     "orderVerified": true
   },
-  "production": "pending final release"
+  "production": {
+    "commit": "9bac55d23758f32010852a128c53dbce8ed14ced",
+    "rehearsal": {
+      "originalTablesPreserved": 28,
+      "oldSchemaAndRowsPreserved": true,
+      "mappedLegacyContacts": 10,
+      "integrity": "ok",
+      "head": "u6c8e0f2a4b6"
+    },
+    "productionMigration": {
+      "originalTablesPreserved": 28,
+      "oldSchemaAndRowsPreserved": true,
+      "mappedLegacyContacts": 10,
+      "integrity": "ok",
+      "head": "u6c8e0f2a4b6"
+    },
+    "modelsReady": 4,
+    "otherServicesUnchanged": true,
+    "proxyAndAsrConfigUnchanged": true,
+    "apkUnchanged": true,
+    "backup": "/opt/pd-rehab/releases/defect03-20261207/backup"
+  },
+  "appMediaCompatibility": {
+    "legacyAppFilesPreserved": 13,
+    "webCourses": 8,
+    "legacyCoursesNotListed": true,
+    "originalBackupsUntouched": true
+  }
 }

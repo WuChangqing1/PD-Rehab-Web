@@ -107,5 +107,6 @@
   "AI 康复问答": "AI rehab Q&A",
   "可以询问平台操作、钢琴与舞蹈康复知识。问答不读取个人病历，也不代替医生进行诊断或处方。": "Ask about platform use and piano or movement rehabilitation. General questions do not access personal medical records or replace medical diagnosis and prescriptions.",
   "请输入您想了解的问题": "Enter your question",
-  "例如：如何进行双手同时敲击？（Enter 发送，Shift+Enter 换行）": "For example: How do I tap with both hands? (Enter to send, Shift+Enter for a new line)"
+  "例如：如何进行双手同时敲击？（Enter 发送，Shift+Enter 换行）": "For example: How do I tap with both hands? (Enter to send, Shift+Enter for a new line)",
+  "发送": "Send"
 }
