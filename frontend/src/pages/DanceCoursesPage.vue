@@ -45,14 +45,14 @@ onBeforeUnmount(() => { clearPlayer(); document.removeEventListener('visibilityc
 <template>
   <div class="pd-page dance-library" data-testid="dance-library">
     <router-link class="pd-back" :to="{ name: 'training', query: typeof route.query.patientId === 'string' && route.query.patientId ? { patientId: route.query.patientId } : {} }">← {{ t('返回康复训练') }}</router-link>
-    <div class="pd-page-header"><h1 class="pd-page-title">{{ t('舞蹈视频课程') }}</h1></div>
+    <div class="pd-page-header"><h1 class="pd-page-title">{{ t('康复视频课程') }}</h1></div>
     <p class="library-note">{{ t('本页仅播放视频，不保存训练记录。') }}</p>
 
     <div class="course-grid">
       <article v-for="item in courses" :key="item.id" class="course-card" :data-course-id="item.id">
         <img :src="item.poster" alt="" loading="lazy" width="640" height="360" />
         <div class="course-body">
-          <span class="course-language">{{ item.language === 'zh' ? t('中文视频') : t('英文视频') }} · {{ item.parts.length }} {{ t('个分段') }}</span>
+          <span class="course-language">{{ item.language === 'zh' ? t('中文视频') : t('英文视频') }} · {{ duration(item.parts.reduce((sum, clip) => sum + clip.durationSeconds, 0)) }}</span>
           <h2>{{ item.title }}</h2>
           <button class="pd-primary-link" type="button" :aria-pressed="courseId === item.id" @click="selectPart(item.id, item.parts[0]!.partId)">{{ t('观看课程') }} <span aria-hidden="true">→</span></button>
         </div>
@@ -80,7 +80,7 @@ onBeforeUnmount(() => { clearPlayer(); document.removeEventListener('visibilityc
 .library-note { margin: 0 0 24px; color: var(--pd-text-secondary); line-height: 1.7; max-width: 85ch; }
 .course-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
 .course-card { display: flex; flex-direction: column; overflow: hidden; min-width: 0; border: 1px solid var(--pd-border); border-radius: var(--pd-radius-card); background: var(--pd-surface); box-shadow: var(--pd-shadow); }
-.course-card img { display: block; width: 100%; height: auto; aspect-ratio: 16/9; object-fit: cover; background: #e8eeee; }
+.course-card img { display: block; width: 100%; height: auto; aspect-ratio: 16/9; object-fit: contain; background: #e8eeee; }
 .course-body { display: flex; flex-direction: column; flex: 1; padding: 20px; }
 .course-language { color: var(--pd-text-secondary); font-size: 14px; }
 .course-body h2 { font-size: 22px; margin: 12px 0 20px; line-height: 1.4; overflow-wrap: anywhere; }

@@ -82,10 +82,10 @@ function clearPatient() {
         <TrainingArtwork kind="ballet" />
         <div class="training-card-body">
           <span class="pd-pill is-teal">{{ $t("身体控制") }}</span>
-          <h2>{{ $t("舞蹈视频课程") }}</h2>
-          <p class="training-description">{{ $t("新平衡舞步六式、Brain and Body、Move and Shout，三门课程按分段播放。") }}</p>
+          <h2>{{ $t("康复视频课程") }}</h2>
+          <p class="training-description">{{ $t("面部、颈部、上肢、手部、下肢等康复视频。") }}</p>
           <router-link class="movement-link" :to="{ name: 'training-movement', query: patientId ? { patientId } : {} }">{{ $t("芭蕾动作训练") }} →</router-link>
-          <router-link class="pd-primary-link is-teal" :to="{ name: 'training-dance', query: patientId ? { patientId } : {} }">{{ $t("浏览舞蹈课程") }}<el-icon><ArrowRight /></el-icon></router-link>
+          <router-link class="pd-primary-link is-teal" :to="{ name: 'training-dance', query: patientId ? { patientId } : {} }">{{ $t("浏览康复课程") }}<el-icon><ArrowRight /></el-icon></router-link>
         </div>
       </article>
     </div>

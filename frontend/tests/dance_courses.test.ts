@@ -38,19 +38,19 @@ test('releasing a video pauses it and cancels its resource request', () => {
   assert.doesNotThrow(() => module.releaseVideo(null))
 })
 
-test('the bundled library resolves ten playable parts with preserved media versions', () => {
+test('the bundled library resolves eight hospital videos in lesson order in both languages', () => {
   assert.ok(module)
   for (const locale of ['zh-CN', 'en']) {
     const courses = module.resolveCourses(manifest, locale)
     assert.deepEqual(courses.map(course => [course.id, course.parts.length]), [
-      ['hkpdf-balance-six', 3], ['brain-and-body', 4], ['move-and-shout', 3],
+      ...Array.from({length:8}, (_, i) => [`hospital-${String(i+1).padStart(2,'0')}`, 1]),
     ])
-    assert.equal(new Set(courses.flatMap(course => course.parts.map(part => part.url))).size, 10)
+    assert.equal(new Set(courses.flatMap(course => course.parts.map(part => part.url))).size, 8)
     for (const course of courses) {
       for (const part of course.parts) {
         const url = new URL(part.url)
         assert.equal(url.origin, 'https://ccqspace.site')
-        assert.match(url.pathname, course.id === 'hkpdf-balance-six' ? /^\/pd-rehab\/assets\/dance\/v1\/balance-six-part-[1-3]\.mp4$/ : /^\/pd-rehab\/assets\/dance\/v2\/(brain-and-body|move-and-shout)-part-[1-4]\.mp4$/)
+        assert.match(url.pathname, /^\/pd-rehab\/assets\/dance\/hospital-20261207\/hospital-0[1-8]\.mp4$/)
         assert.ok(part.durationSeconds > 0)
       }
     }
