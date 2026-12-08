@@ -15,8 +15,15 @@
     "errors": 0
   },
   "releaseRecovery": {
-    "passed": 1,
-    "actualReleaseBlockExecutedWithStubbedServices": true
+    "passed": 4,
+    "failed": 0,
+    "cases": [
+      "dirty worktree restores old HTML/catalog and starts service",
+      "copy interruption leaves no public partial file and retry succeeds",
+      "checksum failure leaves no public partial file and retry succeeds",
+      "unexpected existing file is preserved"
+    ],
+    "actualScriptFunctionsOrReleaseBlockExecutedWithStubbedServices": true
   },
   "browser": {
     "checks": [
@@ -135,5 +142,84 @@
     "webCourses": 8,
     "legacyCoursesNotListed": true,
     "originalBackupsUntouched": true
+  },
+  "online": {
+    "layouts": [
+      {
+        "width": 1440,
+        "height": 900,
+        "overflow": false
+      },
+      {
+        "width": 1366,
+        "height": 768,
+        "overflow": false
+      },
+      {
+        "width": 768,
+        "height": 1024,
+        "overflow": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "overflow": false
+      }
+    ],
+    "media": [
+      {
+        "id": "hospital-01",
+        "rangeStatus": 206
+      },
+      {
+        "id": "hospital-02",
+        "rangeStatus": 206
+      },
+      {
+        "id": "hospital-03",
+        "rangeStatus": 206
+      },
+      {
+        "id": "hospital-04",
+        "rangeStatus": 206
+      },
+      {
+        "id": "hospital-05",
+        "rangeStatus": 206
+      },
+      {
+        "id": "hospital-06",
+        "rangeStatus": 206
+      },
+      {
+        "id": "hospital-07",
+        "rangeStatus": 206
+      },
+      {
+        "id": "hospital-08",
+        "rangeStatus": 206
+      }
+    ],
+    "anonymousApkDownload": true,
+    "anonymousPatientsDenied": true,
+    "newPatientForm": true,
+    "asrAvailable": true,
+    "legacyAppMediaStillPlayable": true,
+    "oldCoursesAbsentFromWebCatalog": true,
+    "english": true,
+    "homepageEntryPresent": true,
+    "javascriptErrors": []
+  },
+  "staticRelease": {
+    "commit": "b0afb3ed8e038a971435731ee2971a76f4aecf30",
+    "allServicesUnchanged": true,
+    "apkUnchanged": true,
+    "migration": false,
+    "backup": "/opt/pd-rehab/releases/defect03-20261207/static-final/backup"
+  },
+  "independentReview": {
+    "status": "passed",
+    "unresolvedFindings": 0,
+    "atomicRecoveryIndependentlyVerified": true
   }
 }
