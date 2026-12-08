@@ -1,0 +1,10 @@
+{
+  "sha256": "eb81bbe799b14127888c060b2711cd14acae20b0704fc4b5b444582942708bf2",
+  "version_code": 76,
+  "certificate_sha256": "69d255082293ffe1f72f35cea68e57ea4a0edf3917fe07b97de88b0f40a102ca",
+  "original_signature_matches": true,
+  "bytes": 103512221,
+  "application_id": "com.pianoforparkinson.piano_practice",
+  "apk": "qinban-0.1.74-android-universal.apk",
+  "version_name": "0.1.74"
+}

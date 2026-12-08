@@ -1,0 +1,12 @@
+{
+  "public_health": "ok",
+  "ready_models": 4,
+  "login_and_script_assets": true,
+  "new_apk_range": 206,
+  "new_apk_total_bytes": "bytes 0-63/103512221",
+  "protected_endpoints": {
+    "api/integration/v1/metric-series": 401,
+    "api/integration/v1/video-assessments": 401
+  },
+  "existing_hub_entry": true
+}

@@ -1,0 +1,22 @@
+{
+  "commit": "5c15fc6dab9f4561dff81269ae9b12b81e31aa94",
+  "rehearsal": {
+    "originalTablesPreserved": 29,
+    "oldSchemaAndRowsPreserved": true,
+    "integrity": "ok",
+    "head": "v7d9f1a3b5c7"
+  },
+  "productionMigration": {
+    "originalTablesPreserved": 29,
+    "oldSchemaAndRowsPreserved": true,
+    "integrity": "ok",
+    "head": "v7d9f1a3b5c7"
+  },
+  "modelsReady": 4,
+  "otherServicesUnchanged": true,
+  "proxyAndAsrConfigUnchanged": true,
+  "oldApkUnchanged": true,
+  "newApkVersion": "0.1.74+76",
+  "serverRealPipelineQa": true,
+  "backup": "/opt/pd-rehab/releases/metric-alignment-20261209-r1/backup"
+}

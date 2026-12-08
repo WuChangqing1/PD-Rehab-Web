@@ -37,3 +37,13 @@ scripts/releases/metric-alignment-20261209/deploy.py限定/opt/pd-rehab/releases
 发布目录backup保存旧入口、被覆盖的静态文件、原版本及停写SQLite备份。代码与静态回滚到旧版本，保留新增任务表和线上新数据，不执行数据库downgrade，也不直接用旧库覆盖新库。脚本错误时自动恢复目标入口/代码并启动原服务，未知工作区变化则保留并报告。备份仅服务器授权人员可读。
 
 正式发布结果将在完成后追加deployment-result.json；未出现结果前不代表已上线。
+
+## 正式发布结果
+
+已于2026-12-09发布，代码版本5c15fc6，数据库v7d9f1a3b5c7。服务器实际演练与正式迁移均核对29张旧表结构和逐行摘要保留，完整性ok；隔离真实推理及恢复通过，原四模型就绪。其他项目服务状态及PID、代理与ASR配置摘要、原APK摘要均未改变。详见deployment-result.json。
+
+公网登录及脚本资源正常，正式浏览器显示新APK入口，Range返回206及总长度103512221；两个新增受保护接口未登录返回401；总首页既有入口有效。没有在生产数据库创建测试患者或上传测试记录。
+
+[在线Web](https://ccqspace.site/pd-rehab/) · [通用APK0.1.74+76](https://ccqspace.site/pd-rehab/assets/app-releases/0.1.74-76/qinban-0.1.74-android-universal.apk)。原签名/包名核对通过，但手机覆盖安装及拍摄权限行为仍待真机验收。备份：/opt/pd-rehab/releases/metric-alignment-20261209-r1/backup。
+
+Web main功能提交5c15fc6；App main提交28aafb0。后续纯文档归档提交不改变已验证的运行代码或APK字节。
