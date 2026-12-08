@@ -179,6 +179,8 @@ export const SESSION_TYPE_LABELS: Record<string, string> = {
   COMPREHENSIVE: '综合评估',
   MICRO_EXPRESSION_ONLY: '面部表现分析',
   FINGER_TAPPING_ONLY: '手指敲击评估',
+  FINGER_TAPPING_LEFT: '左手手指敲击评估',
+  FINGER_TAPPING_RIGHT: '右手手指敲击评估',
   FUNCTIONAL_TEST: '功能测试',
 }
 

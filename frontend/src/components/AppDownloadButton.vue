@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { Download } from '@element-plus/icons-vue'
 defineProps<{ compact?: boolean }>()
-const apkUrl = `${import.meta.env.BASE_URL}assets/app-releases/0.1.73-75/qinban-0.1.73-android-universal.apk`
+const apkUrl = `${import.meta.env.BASE_URL}assets/app-releases/0.1.74-76/qinban-0.1.74-android-universal.apk`
 </script>
 
 <template>
   <a class="app-download" :class="{ 'is-compact': compact }" :href="apkUrl"
-    download="qinban-0.1.73-android-universal.apk" :title="$t('App下载')" :aria-label="$t('App下载')">
+    download="qinban-0.1.74-android-universal.apk" :title="$t('App下载')" :aria-label="$t('App下载')">
     <el-icon aria-hidden="true"><Download /></el-icon>
     <span v-if="!compact">{{ $t('App下载') }}</span>
   </a>

@@ -47,6 +47,8 @@ def recover_jobs():
     with SessionLocal() as db:
         for job in db.scalars(select(MobileFaceJob).where(MobileFaceJob.status.in_(['UPLOADING','RUNNING']))).all():
             fail_job(db,job,'TASK_INTERRUPTED','服务中断，请重新提交视频。')
+    from app.services.mobile_video_jobs import recover
+    recover(session_factory=SessionLocal)
     expire_jobs()
 
 def expire_jobs():
@@ -105,6 +107,8 @@ async def dispatcher_loop():
             now=asyncio.get_running_loop().time()
             if now-last>60:await run_in_threadpool(expire_jobs);last=now
             had=await run_in_threadpool(process_next)
+            from app.services.mobile_video_jobs import process_next as video_next
+            had = await run_in_threadpool(video_next) or had
             if settings.training_video_enabled:
                 from app.services.training_face_jobs import step
                 had = await run_in_threadpool(step) or had

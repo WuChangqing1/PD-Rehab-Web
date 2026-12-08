@@ -1,0 +1,53 @@
+{
+  "definition_version": "common-timing-v1",
+  "cases": [
+    {
+      "name": "empty",
+      "samples_us": [],
+      "mean_ms": null,
+      "std_ms": null,
+      "cv_ppm": null
+    },
+    {
+      "name": "single_zero",
+      "samples_us": [
+        0
+      ],
+      "mean_ms": 0,
+      "std_ms": null,
+      "cv_ppm": null
+    },
+    {
+      "name": "positive",
+      "samples_us": [
+        1000,
+        2000,
+        3000
+      ],
+      "mean_ms": 2,
+      "std_ms": 0.816496580927726,
+      "cv_ppm": 408248
+    },
+    {
+      "name": "signed_balanced",
+      "samples_us": [
+        -1000,
+        1000
+      ],
+      "mean_ms": 0,
+      "std_ms": 1,
+      "cv_ppm": null
+    },
+    {
+      "name": "signed_negative",
+      "samples_us": [
+        -1000,
+        -2000,
+        -3000
+      ],
+      "mean_ms": -2,
+      "std_ms": 0.816496580927726,
+      "cv_ppm": -408248
+    }
+  ]
+}

@@ -55,7 +55,7 @@ def test_model_modules_are_importable():
 def test_expected_table_list_is_complete():
     from app.db.models import EXPECTED_TABLES
 
-    assert len(EXPECTED_TABLES) == 24
+    assert len(EXPECTED_TABLES) == 25
     assert "mobile_accounts" in EXPECTED_TABLES
     assert "mobile_sessions" in EXPECTED_TABLES
     assert "face_recordings" in EXPECTED_TABLES
@@ -184,7 +184,7 @@ print("STAMPED", stamped)
         assert result.returncode == 0, result.stderr
         assert "CREATED True" in result.stdout
         # The count includes alembic_version and the additive contacts table.
-        assert "DOMAIN 30" in result.stdout, result.stdout
+        assert "DOMAIN 31" in result.stdout, result.stdout
         assert "CONTACTS True" in result.stdout, result.stdout
         # Stamped at head, not at the first revision: a database created this way
         # must already include every migration, and the assertion follows the

@@ -6,7 +6,7 @@ validated metrics is performed on ingestion.
 from __future__ import annotations
 
 from datetime import datetime
-from sqlalchemy import BigInteger, Boolean, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint
+from sqlalchemy import Index, text, BigInteger, Boolean, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 from app.db.base import Base, UUIDPk, Timestamped, utcnow
 
@@ -74,3 +74,22 @@ class PatientAccessGrant(Base,UUIDPk,Timestamped):
     patient_id: Mapped[str] = mapped_column(String(36),ForeignKey('patients.id'),nullable=False,index=True)
     staff_user_id: Mapped[str] = mapped_column(String(36),ForeignKey('staff_users.id'),nullable=False,index=True)
     active: Mapped[bool] = mapped_column(Boolean,nullable=False,default=True)
+
+class MobileVideoAssessment(Base, UUIDPk, Timestamped):
+    """Durable App upload envelope; clinical results stay in their original tables."""
+    __tablename__ = 'mobile_video_assessments'
+    __table_args__ = (UniqueConstraint('device_id','request_id',name='uq_mobile_video_request'),
+        Index('uq_mobile_video_active_patient','patient_id',unique=True,sqlite_where=text("status IN ('PENDING','RUNNING')"),postgresql_where=text("status IN ('PENDING','RUNNING')")).ddl_if(dialect=('sqlite','postgresql')),)
+    patient_id: Mapped[str] = mapped_column(String(36),ForeignKey('patients.id'),nullable=False,index=True)
+    operator_id: Mapped[str] = mapped_column(String(36),ForeignKey('staff_users.id'),nullable=False)
+    device_id: Mapped[str] = mapped_column(String(100),nullable=False)
+    local_profile_id: Mapped[str] = mapped_column(String(100),nullable=False)
+    request_id: Mapped[str] = mapped_column(String(100),nullable=False)
+    module: Mapped[str] = mapped_column(String(32),nullable=False)
+    parameters_json: Mapped[str] = mapped_column(Text,nullable=False)
+    payload_sha256: Mapped[str] = mapped_column(String(64),nullable=False)
+    status: Mapped[str] = mapped_column(String(32),nullable=False,default='PENDING',index=True)
+    stored_path: Mapped[str | None] = mapped_column(String(512),nullable=True)
+    session_id: Mapped[str | None] = mapped_column(String(36),nullable=True)
+    result_json: Mapped[str | None] = mapped_column(Text,nullable=True)
+    error_code: Mapped[str | None] = mapped_column(String(80),nullable=True)

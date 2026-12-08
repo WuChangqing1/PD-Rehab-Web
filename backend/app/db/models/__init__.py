@@ -20,7 +20,7 @@ from app.db.models.patient_number import PatientNumberAllocation
 from app.db.models.staff import AuditLog, StaffUser
 from app.db.models.mobile_account import MobileAccount, MobileSession
 from app.db.models.mobile_identity import MobileIdentity, MobileLoginChallenge, MobileAuthLimit
-from app.db.models.integration import PatientAccessGrant, DevicePatientLink, ExternalPracticeRecord, MobileFaceJob, ExpertChatTurn
+from app.db.models.integration import MobileVideoAssessment, PatientAccessGrant, DevicePatientLink, ExternalPracticeRecord, MobileFaceJob, ExpertChatTurn
 from app.db.models.training import PianoEvent, PianoSession, PoseSession, TrainingPlan
 
 __all__ = [
@@ -63,7 +63,7 @@ EXPECTED_TABLES = [
     "functional_assessments",
     "audit_logs",
     "guided_song_sessions",
-    "patient_access_grants", "device_patient_links", "external_practice_records", "mobile_face_jobs", "expert_chat_turns",
+    "patient_access_grants", "device_patient_links", "external_practice_records", "mobile_face_jobs", "expert_chat_turns", "mobile_video_assessments",
 ]
 
 from app.db.models.staff_application import StaffApplication

@@ -35,6 +35,8 @@ from app.db.session import SessionLocal
 
 from app.services import integration_access as access
 
+from app.schemas.mobile_metrics import MobileMetricEnvelope,MobileMetricSeries
+
 router = APIRouter(prefix="/integration/v1", tags=["Cross-client integration"])
 
 
@@ -401,7 +403,9 @@ def face_job_status(job_id: str, db: DbSession, user: CurrentUser) -> dict:
             result["result"] = {"model_name": row.model_name, "model_version": row.model_version,
               "predicted_class": row.predicted_class, "dominant_tag": row.dominant_tag,
               "tag_distribution": json.loads(row.tag_distribution_json) if row.tag_distribution_json else None,
-              "inference_time_ms": row.inference_time_ms}
+              "inference_time_ms": row.inference_time_ms,
+              "feature_schema_version":row.feature_schema_version,
+              "quality":json.loads(row.quality_json) if row.quality_json else None}
     return result
 
 
@@ -581,3 +585,51 @@ def revoke_binding(binding_id:str,db:DbSession,user:CurrentUser):
     link.active=False;db.commit()
     audit_service.record(db,staff_user_id=user.id,action='INTEGRATION_BINDING_REVOKE',entity_type='device_patient_link',entity_id=link.id)
     return {'binding_id':link.id,'active':False}
+
+@router.get('/records/{record_id}/metrics',response_model=MobileMetricEnvelope)
+def record_metrics(record_id: str, patient_id: str, db: DbSession, user: CurrentUser) -> dict:
+    from app.services.mobile_metric_service import normalize_record
+    access.patient(db, patient_id, user)
+    row = db.get(ExternalPracticeRecord, record_id)
+    if row is None or row.patient_id != patient_id:
+        raise not_found('记录不存在或不属于该患者。')
+    return normalize_record(row,include_traces=True)
+
+
+@router.get('/metric-series',response_model=MobileMetricSeries)
+def metric_series(patient_id: str, db: DbSession, user: CurrentUser,
+                  limit: int = Query(30, ge=1, le=100), offset: int = Query(0, ge=0),
+                  record_type: Literal['PIANO_SESSION','PIECE_PERFORMANCE','DANCE_SESSION'] | None = None,
+                  task_id: str | None = Query(None,max_length=100),
+                  metric_version: str | None = Query(None,max_length=80),
+                  source: str | None = Query(None,max_length=40),
+                  start_ms: int | None = Query(None,ge=0), end_ms: int | None = Query(None,ge=0),
+                  comparison_group: str | None = Query(None,max_length=64)) -> dict:
+    from app.services.mobile_metric_service import normalize_record
+    access.patient(db, patient_id, user)
+    if start_ms is not None and end_ms is not None and start_ms>end_ms:
+        raise APIError(422,'VALIDATION_ERROR','起始日期不能晚于结束日期。')
+    query = select(ExternalPracticeRecord).where(ExternalPracticeRecord.patient_id == patient_id,
+        ExternalPracticeRecord.record_type.in_(['PIANO_SESSION','PIECE_PERFORMANCE','DANCE_SESSION']))
+    for field,value in ((ExternalPracticeRecord.record_type,record_type),
+                        (ExternalPracticeRecord.metric_version,metric_version),
+                        (ExternalPracticeRecord.origin,source)):
+        if value is not None:query=query.where(field==value)
+    if start_ms is not None:query=query.where(ExternalPracticeRecord.captured_at_ms>=start_ms)
+    if end_ms is not None:query=query.where(ExternalPracticeRecord.captured_at_ms<=end_ms)
+    # JSON remains opaque and portable across databases. Scanning is bounded and
+    # cursor offsets count scanned source rows, including nonmatching tasks.
+    scan_limit=500 if task_id or comparison_group else limit
+    query=query.order_by(ExternalPracticeRecord.captured_at_ms.desc(),
+        ExternalPracticeRecord.created_at.desc(), ExternalPracticeRecord.id.desc()).offset(offset).limit(scan_limit+1)
+    items=[];more=False;scanned=0
+    for row in db.scalars(query.execution_options(yield_per=1)):
+        if scanned==scan_limit or len(items)==limit:
+            more=True;break
+        scanned+=1
+        normalized=normalize_record(row)
+        if task_id is not None and normalized['task_id']!=task_id:continue
+        if comparison_group is not None and normalized['comparison_group']!=comparison_group:continue
+        items.append(normalized)
+    return {'items':items, 'next_offset':offset+scanned if more else None,
+            'definition_version':'app-native-adapter-v1'}

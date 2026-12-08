@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { http, notifyError } from '@/api/client'
+import MobileMetricsPanel from './MobileMetricsPanel.vue'
 import TrainingFaceRecordings from './TrainingFaceRecordings.vue'
 
 const props = defineProps<{patientId: string}>()
@@ -14,6 +15,10 @@ type External = {
 }
 type Detail = External & {payload: Record<string, unknown>}
 const rows = ref<External[]>([])
+const metricsPanel=ref<InstanceType<typeof MobileMetricsPanel>|null>(null)
+watch(()=>Math.max(0,...rows.value.map(row=>Date.parse(row.received_at)||0)),(newest,previous)=>{
+  if(newest>previous)metricsPanel.value?.refresh()
+})
 const view = ref<'activity' | 'plans'>('activity')
 const day = ref(new Intl.DateTimeFormat('sv-SE', {timeZone: 'Asia/Shanghai'}).format(new Date()))
 const history = ref<External | null>(null)
@@ -179,6 +184,7 @@ function changeHistory(row: External | null) {
       </el-table-column>
     </el-table>
     <el-button v-if="nextOffset !== null" :loading="busy" @click="load()">加载更多</el-button>
+    <MobileMetricsPanel ref="metricsPanel" v-if="view === 'activity'" :key="patientId" :patient-id="patientId"/>
     <el-dialog v-model="detailOpen" title="软件端记录详情" width="min(92vw, 800px)">
       <dl v-if="detail" class="external-panel__summary">
         <dt>项目</dt><dd>{{ detail.title || kinds[detail.record_type] || detail.record_type }}</dd>
@@ -193,6 +199,7 @@ function changeHistory(row: External | null) {
         <dt>任务 / 指标版本</dt><dd>{{ detail.task_version || '未记录' }} / {{ detail.metric_version || '未记录' }}</dd>
         <dt>来源 / 记录编号</dt><dd>{{ detail.origin }} · {{ detail.source_record_id }}</dd>
       </dl>
+      <MobileMetricsPanel v-if="detailOpen && detail && ['PIANO_SESSION','PIECE_PERFORMANCE','DANCE_SESSION'].includes(detail.record_type)" :key="detail.id+'-metrics'" :patient-id="patientId" :record-id="detail.id"/>
       <TrainingFaceRecordings v-if="detailOpen && detail && ['PIANO_SESSION', 'PIECE_PERFORMANCE', 'DANCE_SESSION'].includes(detail.record_type)" :key="detail.id" :record-id="detail.id"/>
       <details v-if="detail" :key="detail.id">
         <summary>查看原始 JSON</summary>

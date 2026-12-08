@@ -43,7 +43,7 @@ def patient_endpoint_allowed(method: str, path: str):
         ('PATCH', '/mobile/auth/profile'), ('GET', '/mobile/auth/me'), ('POST', '/mobile/auth/change-password'),
         ('GET', '/integration/v1/bootstrap'), ('POST', '/integration/v1/bindings'),
         ('POST', '/integration/v1/records'), ('GET', '/integration/v1/records'),
-        ('GET', '/integration/v1/plans'), ('GET', '/integration/v1/patient-data'),
+        ('GET', '/integration/v1/video-assessments'), ('POST', '/integration/v1/video-assessments'), ('GET', '/integration/v1/metric-series'), ('GET', '/integration/v1/plans'), ('GET', '/integration/v1/patient-data'),
         ('GET', '/integration/v1/changes'), ('GET', '/integration/v1/capabilities'),
         ('POST', '/integration/v1/expert/chat'), ('POST', '/integration/v1/face/jobs'),
     }
@@ -51,7 +51,9 @@ def patient_endpoint_allowed(method: str, path: str):
         return True
     uid = r'[0-9a-fA-F-]{36}'
     rules = (
-        ('GET', rf'/integration/v1/records/{uid}'),
+        ('GET', rf'/integration/v1/video-assessments/{uid}'),
+        ('POST', rf'/integration/v1/video-assessments/{uid}/cancel'),
+        ('GET', rf'/integration/v1/records/{uid}(?:/metrics)?'),
         ('DELETE', rf'/integration/v1/bindings/{uid}'),
         ('GET', rf'/integration/v1/face/jobs/{uid}(?:/candidates)?'),
         ('POST', rf'/integration/v1/face/jobs/{uid}/review'),

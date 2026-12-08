@@ -36,3 +36,6 @@ api_router.include_router(staff_accounts.router)
 
 from app.api import asr
 api_router.include_router(asr.router)
+
+from app.api import mobile_video_assessments
+api_router.include_router(mobile_video_assessments.router)

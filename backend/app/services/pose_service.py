@@ -192,6 +192,10 @@ def analyse_recording(
         ) from exc
 
     outcome = analyse(series, session.exercise_type, execution_mode=session.execution_mode)
+    from app.services.active_training_service import metadata
+    if metadata(session.difficulty_json).get('app_capture_require_in_frame') is True:
+        from app.services.mobile_pose_quality import apply_capture_bounds
+        apply_capture_bounds(outcome,series)
 
     if media_file_id is not None:
         session.media_file_id = media_file_id

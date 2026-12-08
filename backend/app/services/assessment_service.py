@@ -143,7 +143,7 @@ def complete_single_module(db: Session, session: AssessmentSession) -> None:
     """A successful standalone module becomes saved history immediately."""
     if session.status != str(SessionStatus.IN_PROGRESS):
         return
-    if session.session_type not in ('MICRO_EXPRESSION_ONLY', 'FINGER_TAPPING_ONLY'):
+    if session.session_type not in ('MICRO_EXPRESSION_ONLY', 'FINGER_TAPPING_ONLY', 'FINGER_TAPPING_LEFT', 'FINGER_TAPPING_RIGHT'):
         return
     if not completion_readiness(db, session)['can_complete']:
         return
@@ -277,6 +277,8 @@ def completion_readiness(db: Session, session: AssessmentSession) -> dict:
     wants_finger = session_type in (
         str(AssessmentSessionType.COMPREHENSIVE),
         str(AssessmentSessionType.FINGER_TAPPING_ONLY),
+        str(AssessmentSessionType.FINGER_TAPPING_LEFT),
+        str(AssessmentSessionType.FINGER_TAPPING_RIGHT),
     )
 
     if wants_micro:
@@ -292,6 +294,8 @@ def completion_readiness(db: Session, session: AssessmentSession) -> dict:
 
     if wants_finger:
         for hand, label in (("LEFT", "左手手指敲击"), ("RIGHT", "右手手指敲击")):
+            if session_type in ("FINGER_TAPPING_LEFT", "FINGER_TAPPING_RIGHT") and not session_type.endswith(hand):
+                continue
             items.append(
                 {
                     "key": f"finger_tapping_{hand.lower()}",
@@ -502,6 +506,8 @@ def analyze_finger_tapping(
     _assert_session_accepts(session, AssessmentSessionType.FINGER_TAPPING_ONLY)
 
     hand = str(payload.hand)
+    if session.session_type in ("FINGER_TAPPING_LEFT", "FINGER_TAPPING_RIGHT") and not session.session_type.endswith(hand):
+        raise conflict("所选手别与本次单手评估不一致。")
     path, sha256, stored_path = store_upload(
         patient_id=patient_id,
         original_filename=original_filename,
@@ -757,6 +763,8 @@ def session_type_matches(session: AssessmentSession, expected: AssessmentSession
     only its own module. FUNCTIONAL_TEST is not an assessment container at all --
     functional tests live in the functional_assessments table.
     """
+    if session.session_type in ("FINGER_TAPPING_LEFT", "FINGER_TAPPING_RIGHT"):
+        return expected == AssessmentSessionType.FINGER_TAPPING_ONLY
     if session.session_type == str(AssessmentSessionType.COMPREHENSIVE):
         return expected in (
             AssessmentSessionType.MICRO_EXPRESSION_ONLY,

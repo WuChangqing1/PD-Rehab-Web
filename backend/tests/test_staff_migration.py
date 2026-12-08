@@ -12,7 +12,7 @@ def test_staff_additive_migration_preserves_all_business_rows(tmp_path):
         _upgrade(backend, path, version)
     empty=tmp_path/'fresh.db';migrate(empty,'head')
     with sqlite3.connect(empty) as c:
-        assert c.execute('SELECT version_num FROM alembic_version').fetchone()[0]=='u6c8e0f2a4b6'
+        assert c.execute('SELECT version_num FROM alembic_version').fetchone()[0]=='v7d9f1a3b5c7'
         assert c.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
         assert c.execute('PRAGMA foreign_key_check').fetchall()==[]
     old=tmp_path/'old.db';migrate(old,'o1d3e5f7a9b1')

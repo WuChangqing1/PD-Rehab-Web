@@ -80,7 +80,7 @@ def test_external_login_upgrade_preserves_every_existing_table_row(tmp_path):
     updated = snapshot()
     assert set(updated) - set(original) == {
         'mobile_identities', 'mobile_login_challenges', 'mobile_auth_limits',
-        'staff_applications', 'patient_emergency_contacts',
+        'staff_applications', 'patient_emergency_contacts', 'mobile_video_assessments',
     }
     assert updated['patient_emergency_contacts']['id'] == []
     assert {t:{c:updated[t][c] for c in original[t]} for t in original} == original

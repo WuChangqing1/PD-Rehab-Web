@@ -122,6 +122,8 @@ export type AssessmentSessionType =
   | 'COMPREHENSIVE'
   | 'MICRO_EXPRESSION_ONLY'
   | 'FINGER_TAPPING_ONLY'
+  | 'FINGER_TAPPING_LEFT'
+  | 'FINGER_TAPPING_RIGHT'
   | 'FUNCTIONAL_TEST'
 
 export type SessionStatus = 'PENDING' | 'IN_PROGRESS' | 'COMPLETED' | 'ABORTED'
