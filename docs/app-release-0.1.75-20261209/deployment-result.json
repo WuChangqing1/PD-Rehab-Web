@@ -1,0 +1,12 @@
+{
+  "commit": "82955ed07f152ec24a5faf17d823acc73bc3b06b",
+  "version": "0.1.75+77",
+  "apk_sha256": "a3caed8f10fb855390fb6484165b7992e9d95927cfb7ee68602aae0064073e2d",
+  "apk_bytes": 103659262,
+  "old_apk_preserved": true,
+  "all_service_states_and_pids_unchanged": true,
+  "backend_restart": false,
+  "database_migration": false,
+  "nginx_target_only_cache_rule": true,
+  "backup": "/opt/pd-rehab/releases/app-0.1.75-77-20261209-r1/backup"
+}
