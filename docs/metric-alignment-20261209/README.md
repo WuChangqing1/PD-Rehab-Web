@@ -29,3 +29,7 @@ App 安装0.1.74+76后，在“云端数据与 AI 服务 → 手指与动作视�
 新增表仅存视频任务，临床结果仍写原 AssessmentSession/FingerTappingResult、PoseSession。新单手评估类型不改变原有双手完成规则。App动作增加局部入镜门控，原Web历史算法不变。
 
 [接口与计算约定](contract.md) · [实现与文件](implementation.md) · [验证与部署回滚](verification.md) · [原始实施计划](plan.md)
+
+## App同学测试交接
+
+[本轮App改动与逐项测试步骤](给App同学-本轮改动与测试交接-20261209.md)：包含版本和APK、代码位置、真机安装与权限、指标同步、左右手/动作视频、异常重试、账号隔离及问题回传模板。真机项目仍需实际验收。
