@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "packageName": "com.pianoforparkinson.piano_practice",
+  "versionName": "0.1.75",
+  "versionCode": 77,
+  "apkUrl": "https://ccqspace.site/pd-rehab/assets/app-releases/0.1.75-77/qinban-0.1.75-android-universal.apk",
+  "sizeBytes": 103659262,
+  "sha256": "a3caed8f10fb855390fb6484165b7992e9d95927cfb7ee68602aae0064073e2d",
+  "notesZh": "接入8门医院康复视频，统一练习、计划和记录分类，优化共同计时统计，整合手指与动作视频评估，保留应用内完整APK更新。",
+  "notesEn": "Adds 8 hospital rehabilitation videos, aligns practice, plan and history categories, improves shared timing metrics, and integrates finger and pose video assessments with full APK updates."
+}

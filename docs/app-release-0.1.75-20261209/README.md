@@ -1,0 +1,13 @@
+# App 0.1.75 下载及更新清单发布
+
+本次只更新Web下载入口和服务器安装包、版本清单，不改变后端业务、数据库、模型或App源码。
+
+来源：PianoForParkinson main提交40d6ca1，GitHub预发布v0.1.75。APK为0.1.75+77，包名com.pianoforparkinson.piano_practice，包含ARM64/ARMv7/x86_64。实际下载后核对大小103659262字节、SHA256 a3caed8f10fb855390fb6484165b7992e9d95927cfb7ee68602aae0064073e2d，apksigner验证通过，证书69d255082293ffe1f72f35cea68e57ea4a0edf3917fe07b97de88b0f40a102ca与原包一致。
+
+Web登录页及侧栏App下载组件改为0.1.75-77目录。发布latest-android.json供新版App使用，只有versionCode大于当前安装版本时才提示升级。新包仍为GitHub预发布属性，未改变其发布标签。真机覆盖安装、相机权限仍按队友说明待验收。
+
+旧App没有完整APK更新器时，需要先手动覆盖安装包含更新器的版本。已有更新器的App可在设置→关于本版本→检查更新使用系统安装流程；它是完整APK更新，不是Shorebird代码热补丁。签名和构建号匹配只说明满足覆盖条件，不代替真机数据保留验收。
+
+更新清单与APK使用同源HTTPS直接响应，不使用跳转。针对清单新增PD路径的精确Nginx位置，Cache-Control设为no-cache,must-revalidate；其他静态资源规则不变。部署时仅平滑重载Nginx应用该规则，不重启PD后端，不迁移数据库。保留旧APK、旧入口和配置备份。
+
+发布前前端440项测试通过，双base生产构建通过。实际线上验收与备份目录在发布后追加。
