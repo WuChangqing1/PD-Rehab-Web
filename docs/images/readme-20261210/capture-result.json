@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-10",
+  "source": "local isolated fictional fixture database",
+  "viewport": "1440x1000",
+  "screenshot_count": 12,
+  "page_errors": [],
+  "unexpected_api_errors": [],
+  "expected_fixture_responses": [
+    {
+      "status": 404,
+      "path": "/api/patients/cc84ccef-e5b0-43e4-869e-dd38da88428c/piano/baseline"
+    }
+  ]
+}
