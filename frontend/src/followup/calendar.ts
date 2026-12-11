@@ -1,3 +1,4 @@
+import {taskLabel} from './mobileMetrics.ts'
 import type { FollowUpData } from './types.ts'
 import { practiceLabel } from '../piano/catalogue.ts'
 import { exerciseName } from '../pose/exercises.ts'
@@ -33,14 +34,14 @@ export function monthRange(month:string):[string,string]{
   return [dates[0]!,dates.at(-1)!]
 }
 export interface Activity {
-  id:string; kind:'assessment'|'piano'|'pose'|'guided'; at:string; day:string; label:string; status:string
-  completed:boolean; source:string|null; raw:unknown
+  id:string; kind:'assessment'|'piano'|'pose'|'guided'|'external'; at:string; day:string; label:string; status:string
+  completed:boolean; source:string|null; raw:unknown;platform?:'Web'|'App'
 }
-export function buildActivities(data:Pick<FollowUpData,'assessments'|'piano'|'pose'|'guided'>&{exercise_names?:Record<string,string>}):Activity[]{
+export function buildActivities(data:Pick<FollowUpData,'assessments'|'piano'|'pose'|'guided'>&{exercise_names?:Record<string,string>;external?:FollowUpData['external'];app_session_ids?:string[]}):Activity[]{
   const rows:Activity[]=[]
   function add(kind:Activity['kind'],record:{id:string},at:string|null,label:string,status:string,completed:boolean,source:string|null){
     const day=dayKey(at);if(!at||!day)return
-    rows.push({id:record.id,kind,at,day,label,status,completed,source,raw:record})
+    rows.push({id:record.id,kind,at,day,label,status,completed,source,raw:record,platform:data.app_session_ids?.includes(record.id)?'App':'Web'})
   }
   for(const r of data.assessments)add('assessment',r,r.started_at,SESSION_TYPE_LABELS[r.session_type]??r.session_type,SESSION_STATUS_LABELS[r.status]??r.status,r.status==='COMPLETED',null)
   for(const r of data.piano){
@@ -49,7 +50,11 @@ export function buildActivities(data:Pick<FollowUpData,'assessments'|'piano'|'po
   }
   for(const r of data.pose)add('pose',r,r.started_at,exerciseName(r.exercise_type,data.exercise_names?.[r.exercise_type]),r.completed_at?'已完成':'未完成',!!r.completed_at,r.input_source)
   for(const r of data.guided)add('guided',r,r.started_at,'曲目跟弹',r.status==='COMPLETED'?'已完成':r.status==='CANCELLED'?'已取消':'未完成',r.status==='COMPLETED',r.source)
-  return rows.sort((a,b)=>timestamp(b.at)!.getTime()-timestamp(a.at)!.getTime())
+  for(const r of data.external??[]){
+    const day=dayKey(r.at);if(!r.at||!day)continue
+    rows.push({id:r.id,kind:'external',at:r.at,day,label:r.task_id?taskLabel(r.task_id):({piano:'钢琴练习',guided:'曲目演奏',dance:'康复视频',other:'其他同步记录'}[r.category]),status:r.completed?'已完成':r.status,completed:r.completed,source:'APP',raw:r,platform:'App'})
+  }
+  return [...new Map(rows.map(r=>[r.kind+':'+r.id,r])).values()].sort((a,b)=>timestamp(b.at)!.getTime()-timestamp(a.at)!.getTime())
 }
 export interface DaySummary {assessments:number; training:number; completedTraining:number; unfinished:number}
 export function summarizeDays(rows:readonly Activity[]):Record<string,DaySummary>{

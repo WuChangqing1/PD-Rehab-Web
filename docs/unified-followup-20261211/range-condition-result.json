@@ -1,0 +1,5 @@
+{
+  "arbitrary_historical_period": true,
+  "missing_condition_cleared_after_range_change": true,
+  "valid_charts_return_without_reselect": true
+}

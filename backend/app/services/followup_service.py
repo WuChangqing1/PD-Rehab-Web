@@ -8,6 +8,7 @@ from app.db.models.guided_song import GuidedSongSession
 from app.schemas.followup import FollowUpRead, GuidedTrainingSummary
 from app.services.patient_service import get_patient
 from app.ml.pose.exercises import EXERCISES
+from app.services.followup_external import external_activities, app_session_ids
 
 SHOWCASE_NUMBER = 'DEMO-FOLLOWUP-20261017'
 
@@ -45,4 +46,4 @@ def activity_feed(db: Session, patient_id: str, owner_id: str, start_date: date,
             metrics=metrics,version=metrics.get('metrics_version') or adjustment.get('policy_version') or config.get('policy_version')))
     return FollowUpRead(patient_id=patient_id,start_date=start_date,end_date=end_date,offset_minutes=offset_minutes,
         is_showcase=patient.hospital_number==SHOWCASE_NUMBER or any(r.input_source=='SEED_DEMO' for r in rows(PianoSession,PianoSession.started_at)),exercise_names={e.key:e.name_zh for e in EXERCISES},assessments=assessments,tapping=tapping,
-        piano=rows(PianoSession,PianoSession.started_at),pose=rows(PoseSession,PoseSession.started_at),guided=guided)
+        piano=rows(PianoSession,PianoSession.started_at),pose=rows(PoseSession,PoseSession.started_at),guided=guided,external=external_activities(db,patient_id,start,end),app_session_ids=app_session_ids(db,patient_id))

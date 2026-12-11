@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import {t} from '@/i18n'
 import { http, notifyError } from '@/api/client'
 import MobileMetricsPanel from './MobileMetricsPanel.vue'
 import TrainingFaceRecordings from './TrainingFaceRecordings.vue'
 
-const props = defineProps<{patientId: string}>()
+const props = defineProps<{patientId: string;plansOnly?:boolean;archiveOnly?:boolean}>()
 type External = {
   id: string; record_type: string; source_record_id: string; schema_version: string
   task_version: string | null; metric_version: string | null; received_at: string
@@ -19,7 +20,7 @@ const metricsPanel=ref<InstanceType<typeof MobileMetricsPanel>|null>(null)
 watch(()=>Math.max(0,...rows.value.map(row=>Date.parse(row.received_at)||0)),(newest,previous)=>{
   if(newest>previous)metricsPanel.value?.refresh()
 })
-const view = ref<'activity' | 'plans'>('activity')
+const view = ref<'activity' | 'plans'>(props.plansOnly?'plans':'activity')
 const day = ref(new Intl.DateTimeFormat('sv-SE', {timeZone: 'Asia/Shanghai'}).format(new Date()))
 const history = ref<External | null>(null)
 const busy = ref(false)
@@ -43,9 +44,9 @@ function timestamp(value: number | string | null) {
 const amount = new Intl.NumberFormat('zh-CN', {maximumFractionDigits: 3})
 function progressText(row: External) {
   const p = row.progress
-  if (!p) return '进度未知'
+  if (!p) return t('进度未知')
   const completed = p.target_type === 'minutes' ? p.completed_units / 60000 : p.completed_units
-  return amount.format(completed) + '/' + amount.format(p.target) + (p.target_type === 'minutes' ? ' 分钟' : ' 次')
+  return amount.format(completed) + '/' + amount.format(p.target) + (' '+t(p.target_type === 'minutes'?'分钟':'次'))
 }
 async function fetchPage(offset: number) {
   const plans = view.value === 'plans'
@@ -148,44 +149,44 @@ function changeHistory(row: External | null) {
 <template>
   <section class="pd-card external-panel">
     <header class="external-panel__header">
-      <h2>软件端同步记录</h2>
-      <el-button :loading="busy" @click="load(true)">刷新</el-button>
+      <h2>{{ $t(archiveOnly?'历史记录检索':plansOnly?'训练计划与当日进度':'软件端同步记录') }}</h2>
+      <el-button :loading="busy" @click="load(true)">{{ $t('刷新') }}</el-button>
     </header>
     <div class="external-panel__toolbar">
-      <el-radio-group v-model="view" aria-label="软件端记录分类">
+      <el-radio-group v-if="!plansOnly&&!archiveOnly" v-model="view" aria-label="软件端记录分类">
         <el-radio-button value="activity">训练记录</el-radio-button>
         <el-radio-button value="plans">训练计划</el-radio-button>
       </el-radio-group>
-      <label v-if="view === 'plans'">进度日期 <input v-model="day" required type="date" @blur="!day && (day = new Intl.DateTimeFormat('sv-SE', {timeZone:'Asia/Shanghai'}).format(new Date()))" /></label>
-      <el-button v-if="history" @click="changeHistory(null)">返回计划列表</el-button>
+      <label v-if="view === 'plans'">{{ $t('进度日期') }} <input v-model="day" required type="date" @blur="!day && (day = new Intl.DateTimeFormat('sv-SE', {timeZone:'Asia/Shanghai'}).format(new Date()))" /></label>
+      <el-button v-if="history" @click="changeHistory(null)">{{ $t('返回计划列表') }}</el-button>
     </div>
     <el-alert v-if="refreshFailed && !error" title="自动刷新失败，暂显示上次记录。" type="warning" :closable="false"/>
     <el-alert v-if="error" :title="error" type="error" :closable="false" show-icon/>
-    <div v-if="!rows.length && !busy && !error" class="pd-empty">暂无同步记录</div>
+    <div v-if="!rows.length && !busy && !error" class="pd-empty">{{ $t('暂无同步记录') }}</div>
     <el-table v-else v-loading="busy" :data="rows" row-key="id" style="width:100%">
-      <el-table-column :label="view === 'plans' ? '计划' : '来源项目'" min-width="155">
-        <template #default="{row}">{{ row.title || kinds[row.record_type] || row.record_type }}</template>
+      <el-table-column :label="$t(view === 'plans' ? '计划' : '来源项目')" min-width="155">
+        <template #default="{row}">{{ row.title || $t(kinds[row.record_type] || row.record_type) }}</template>
       </el-table-column>
-      <el-table-column v-if="view === 'plans'" label="计划开始日期" min-width="125"><template #default="{row}">{{ row.plan_start || '未记录' }}</template></el-table-column>
+      <el-table-column v-if="view === 'plans'" :label="$t('计划开始日期')" min-width="125"><template #default="{row}">{{ row.plan_start || $t('未记录') }}</template></el-table-column>
       <el-table-column v-else label="训练发生时间" min-width="165"><template #default="{row}">{{ timestamp(row.captured_at_ms) }}</template></el-table-column>
-      <el-table-column v-if="view === 'plans'" label="当日进度" min-width="116"><template #default="{row}">{{ progressText(row) }}</template></el-table-column>
-      <el-table-column label="同步时间（北京时间）" min-width="175"><template #default="{row}">{{ timestamp(row.received_at) }}</template></el-table-column>
-      <el-table-column v-if="view === 'plans'" label="版本顺序" min-width="132">
-        <template #default="{row}">{{ row.version_order === 'source_revision' ? '修订 ' + row.snapshot_revision : history ? '无修订号' : '最近收到' }}</template>
+      <el-table-column v-if="view === 'plans'" :label="$t('当日进度')" min-width="116"><template #default="{row}">{{ progressText(row) }}</template></el-table-column>
+      <el-table-column :label="$t('同步时间（北京时间）')" min-width="175"><template #default="{row}">{{ timestamp(row.received_at) }}</template></el-table-column>
+      <el-table-column v-if="view === 'plans'" :label="$t('版本顺序')" min-width="132">
+        <template #default="{row}">{{ row.version_order === 'source_revision' ? $t('修订')+' '+row.snapshot_revision : $t(history?'无修订号':'最近收到') }}</template>
       </el-table-column>
       <el-table-column v-else label="任务 / 指标版本" min-width="170">
         <template #default="{row}">{{ row.task_version || '未记录' }} / {{ row.metric_version || '未记录' }}</template>
       </el-table-column>
-      <el-table-column label="操作" min-width="132">
+      <el-table-column :label="$t('操作')" min-width="132">
         <template #default="{row}">
-          <el-button link type="primary" @click="showDetail(row)">详情</el-button>
-          <el-button v-if="view === 'plans' && !history && row.version_count > 1" link type="primary" @click="changeHistory(row)">版本历史</el-button>
+          <el-button link type="primary" @click="showDetail(row)">{{ $t('详情') }}</el-button>
+          <el-button v-if="view === 'plans' && !history && row.version_count > 1" link type="primary" @click="changeHistory(row)">{{ $t('版本历史') }}</el-button>
         </template>
       </el-table-column>
     </el-table>
-    <el-button v-if="nextOffset !== null" :loading="busy" @click="load()">加载更多</el-button>
-    <MobileMetricsPanel ref="metricsPanel" v-if="view === 'activity'" :key="patientId" :patient-id="patientId"/>
-    <el-dialog v-model="detailOpen" title="软件端记录详情" width="min(92vw, 800px)">
+    <el-button v-if="nextOffset !== null" :loading="busy" @click="load()">{{ $t('加载更多') }}</el-button>
+    <MobileMetricsPanel ref="metricsPanel" v-if="view === 'activity'&&!archiveOnly" :key="patientId" :patient-id="patientId"/>
+    <el-dialog v-model="detailOpen" :title="$t('软件端记录详情')" width="min(92vw, 800px)">
       <dl v-if="detail" class="external-panel__summary">
         <dt>项目</dt><dd>{{ detail.title || kinds[detail.record_type] || detail.record_type }}</dd>
         <template v-if="detail.record_type === 'TRAINING_PLAN'">
@@ -202,7 +203,7 @@ function changeHistory(row: External | null) {
       <MobileMetricsPanel v-if="detailOpen && detail && ['PIANO_SESSION','PIECE_PERFORMANCE','DANCE_SESSION'].includes(detail.record_type)" :key="detail.id+'-metrics'" :patient-id="patientId" :record-id="detail.id"/>
       <TrainingFaceRecordings v-if="detailOpen && detail && ['PIANO_SESSION', 'PIECE_PERFORMANCE', 'DANCE_SESSION'].includes(detail.record_type)" :key="detail.id" :record-id="detail.id"/>
       <details v-if="detail" :key="detail.id">
-        <summary>查看原始 JSON</summary>
+        <summary>{{ $t('查看原始 JSON') }}</summary>
         <pre class="external-panel__json">{{ JSON.stringify(detail.payload, null, 2) }}</pre>
       </details>
     </el-dialog>

@@ -8,7 +8,7 @@ export function formatMetric(metric: MobileMetric): string {
 }
 export function pointsForMetric(rows:MobileMetricRecord[], key:string): TrendPoint[] {
   const segments=new Map<string,number>()
-  const ordered=rows.filter(row=>row.captured_at_ms!=null && Number.isFinite(new Date(row.captured_at_ms).valueOf())).slice().sort((a,b)=>a.captured_at_ms!-b.captured_at_ms!)
+  const ordered=rows.filter(row=>row.captured_at_ms!=null && row.captured_at_ms>=0 && row.captured_at_ms<=253402300799999 && Number.isFinite(new Date(row.captured_at_ms).valueOf())).slice().sort((a,b)=>a.captured_at_ms!-b.captured_at_ms!)
   const output:TrendPoint[]=[]
   for(const row of ordered){
     const base=row.comparison_group ?? `unmatched:${row.record_id}`
@@ -62,7 +62,7 @@ export function taskLabel(key:string,english=false):string {
   return tasks[key] ? tasks[key]![english ? 1 : 0]+' ('+key+')' : key
 }
 export function pointsForTrace(row:MobileMetricRecord, key:string):TrendPoint[] {
-  if(row.captured_at_ms==null || !Number.isFinite(row.captured_at_ms))return []
+  if(row.captured_at_ms==null || !Number.isFinite(row.captured_at_ms) || row.captured_at_ms<0 || row.captured_at_ms>253402300799999)return []
   const trace=row.traces?.find(t=>t.key===key)
   return (trace?.points ?? []).flatMap(point=>{
     if(!Number.isFinite(point.offset_ms) || !Number.isFinite(point.value) || point.offset_ms<0)return []

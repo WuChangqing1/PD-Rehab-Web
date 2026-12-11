@@ -34,6 +34,21 @@ class PianoTrainingSummary(PianoSessionRead):
         return {key:item for key,item in value.items() if key in fields}
 
 
+from app.schemas.mobile_metrics import MobileMetricEnvelope
+
+class ExternalActivitySummary(BaseModel):
+    id:str
+    source_record_id:str
+    record_type:str
+    category:str
+    status:str
+    completed:bool
+    at:str|None
+    received_at:datetime
+    source:str
+    task_id:str|None
+    metric_record:MobileMetricEnvelope|None
+
 class FollowUpRead(BaseModel):
     patient_id: str
     start_date: date
@@ -46,3 +61,5 @@ class FollowUpRead(BaseModel):
     piano: list[PianoTrainingSummary]
     pose: list[PoseSessionRead]
     guided: list[GuidedTrainingSummary]
+    external: list[ExternalActivitySummary] = Field(default_factory=list)
+    app_session_ids: list[str] = Field(default_factory=list)

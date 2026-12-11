@@ -5,15 +5,17 @@ import {createRequire} from 'node:module'
 import * as calendar from '../src/followup/calendar.ts'
 import * as analysis from '../src/followup/analysis.ts'
 import * as trends from '../src/followup/trends.ts'
+import * as unified from '../src/followup/unified.ts'
+import * as mobile from '../src/followup/mobileMetrics.ts'
 const require=createRequire(import.meta.url),vue=require('vue'),ts=require('typescript')
 function fixture(read:any,getSession:any=()=>{}){
- const modules:any={vue:{...vue,onMounted:()=>{},watch:()=>{}},'vue-router':{useRoute:()=>({query:{}}),useRouter:()=>({replace:()=>{},push:()=>{}})},
+ const modules:any={vue:{...vue,onMounted:()=>{},onUnmounted:()=>{},watch:()=>{}},'vue-router':{useRoute:()=>({query:{}}),useRouter:()=>({replace:()=>{},push:()=>{}})},
  '@/api':{followupApi:{read},pianoApi:{getSession}},'@/api/client':{notifyError:()=>{}},
  '@/stores/patientContext':{usePatientContextStore:()=>({resolve:async(id:string)=>({id,hospital_number:id==='demo'?'DEMO-FOLLOWUP-20261017':id}),select:()=>{}})},
- '@/followup/calendar':calendar,'@/followup/analysis':analysis,'@/followup/trends':trends}
+ '@/followup/unified':unified,'@/followup/mobileMetrics':mobile,'@/followup/calendar':calendar,'@/followup/analysis':analysis,'@/followup/trends':trends}
  const source=readFileSync(new URL('../src/pages/FollowUpPage.vue',import.meta.url),'utf8').match(/<script setup lang="ts">([\s\S]*?)<\/script>/)![1]
- const out:any={},code=ts.transpileModule(source+'\nexports.page={usePatient,clearPatient,feed,calendarFeed,calendarError,patient,scope,openActivity,detailBusy,detailOpen,guidedConfigs}',{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText
- new Function('require','exports',code)((name:string)=>modules[name]??(name==='@/i18n'?{t:(value:unknown)=>value}:{}),out)
+ const out:any={},code=ts.transpileModule(source+'\nexports.page={usePatient,clearPatient,feed,calendarFeed,calendarError,patient,scope,openActivity,detailBusy,detailOpen,guidedConfigs,appCondition,category}',{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText
+ new Function('require','exports',code)((name:string)=>modules[name]??(name==='@/i18n'?{t:(value:unknown)=>value,locale:{value:'zh-CN'}}:{}),out)
  return out.page
 }
 const data=(id:string)=>({patient_id:id,piano:[],pose:[],guided:[],tapping:[],assessments:[]})
@@ -47,4 +49,8 @@ test('only the independent showcase defaults to a labelled sample view',async()=
  const page=fixture(async(id:string)=>data(id));await page.usePatient('demo')
  assert.equal(page.scope.value,'SEED_DEMO');await page.usePatient('person')
  assert.equal(page.scope.value,'HUMAN_KEYBOARD')
+})
+
+test('patient changes clear the previous comparison condition even for dance-only patients',async()=>{
+ const page=fixture(async(id:string)=>data(id));await page.usePatient('first');page.category.value='dance';page.appCondition.value='previous-patient-group';await page.usePatient('second');assert.equal(page.appCondition.value,'')
 })

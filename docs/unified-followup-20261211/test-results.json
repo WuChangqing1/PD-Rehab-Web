@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-11",
+  "backend": {
+    "tests": 694,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 2
+  },
+  "frontend": {
+    "passed": 447,
+    "failed": 0
+  },
+  "builds": [
+    "root",
+    "/pd-rehab/"
+  ],
+  "schema_migration": false,
+  "physical_android": "not required for unchanged APK; not newly validated"
+}

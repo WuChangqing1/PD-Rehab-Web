@@ -15,7 +15,7 @@ function change(item:{spec:MetricSpec;built:TrendSeries}){
     <header><h3>{{ $t(item.spec.label) }}</h3><el-tag size="small" type="info">{{ $t(`${$t(item.built.points.length)} 次`) }}</el-tag></header>
     <div class="metric-latest"><strong>{{ $t(item.built.points.length?formatTrendValue(item.built.points.at(-1)!.value,item.spec.unit):'暂无数据') }}</strong><span>{{ $t(change(item)) }}</span></div>
     <TrendChart :points="item.built.points" :label="$t(item.spec.label)" :unit="item.spec.unit" :height="210"/>
-    <footer v-if="item.built.mixedVersions">{{ $t("不同算法版本分别绘制") }}</footer>
+    <footer v-if="item.built.mixedVersions">{{ $t("不同来源、版本或比较条件分别绘制") }}</footer>
     <footer v-else-if="item.built.points.length===1">{{ $t("仅 1 次记录，暂不判断变化") }}</footer>
   </article></div>
 </template>

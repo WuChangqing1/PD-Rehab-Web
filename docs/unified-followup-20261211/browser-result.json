@@ -1,0 +1,41 @@
+{
+  "calendar_training_before_upload": 6,
+  "calendar_assessments": 2,
+  "app_training": 5,
+  "web_training": 1,
+  "completed_calendar_rows": 8,
+  "incomplete_and_plan_not_counted": true,
+  "undated_invalid_not_counted": true,
+  "report_detail_rows": 12,
+  "all_history_old_record_readable": true,
+  "plan_daily_progress": "2/3",
+  "detail_metrics_raw_recording_preserved": true,
+  "only_three_tabs": true,
+  "new_real_upload_automatically_seen": true,
+  "calendar_training_after_upload": 7,
+  "overflows": [
+    {
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "overflow": false
+    },
+    {
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "overflow": false
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "overflow": false
+    }
+  ],
+  "page_errors": [],
+  "http_errors": []
+}

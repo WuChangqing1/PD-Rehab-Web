@@ -1,3 +1,4 @@
+import type {MobileMetricRecord} from './mobileMetrics.ts'
 import type { AssessmentSession, FingerTappingResult, PianoSession, PoseSession } from '../types/index.ts'
 
 export interface GuidedTrainingSummary {
@@ -11,4 +12,10 @@ export interface FollowUpData {
   exercise_names:Record<string,string>
   assessments:AssessmentSession[]; tapping:FingerTappingResult[]; piano:PianoSession[]; pose:PoseSession[]
   guided:GuidedTrainingSummary[]
+  external?:ExternalActivitySummary[];app_session_ids?:string[]
+}
+
+export interface ExternalActivitySummary {
+ id:string;source_record_id:string;record_type:string;category:'piano'|'guided'|'dance'|'other';status:string;completed:boolean
+ at:string|null;received_at:string;source:string;task_id:string|null;metric_record:MobileMetricRecord|null
 }

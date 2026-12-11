@@ -46,9 +46,9 @@ The Web viewing page plays videos without automatically saving a patient trainin
 
 ### Synchronized App metrics
 
-![App metric trends](docs/images/readme-20261210/app-metrics-en.png)
+![App metric trends](docs/unified-followup-20261211/screenshots/report-en.png)
 
-Open **Follow-up and reports → Select a patient → App records**. Filter by task, record type, date, version, source, and comparison conditions. Original App payloads are preserved. Missing values do not become zero, and incompatible sources/conditions/versions are not joined into a trend. Incoming records refresh through polling; browsing history retains its position.
+Open **Follow-up and reports → Select a patient → Training calendar / Trend analysis / Summary report**. Web and App activities share these three views, with an optional source filter. Plans and all-history lookup are retained inside the report. Filter by task, record type, date, version, source, and comparison conditions. Original App payloads are preserved. Missing values do not become zero, and incompatible sources/conditions/versions are not joined into a trend. Incoming records refresh through polling; browsing history retains its position.
 
 ## Android download and updates
 
@@ -155,7 +155,7 @@ npm --prefix frontend run build -- --outDir dist-under-path
 Remove-Item Env:VITE_BASE
 ```
 
-The frontend suite contains **440 passing tests**, rerun for this README update. The latest recorded full backend run is dated December 9, 2026: 690 passed and two optional external-source checks skipped. This documentation update does not claim a new backend run. See the [cross-client verification record](docs/metric-alignment-20261209/verification.md).
+The frontend suite contains **447 passing tests**, rerun for this README update. The latest recorded full backend run is dated December 11, 2026: 692 passed and two optional external-source checks skipped. The unified follow-up release ran the complete backend suite. See the [cross-client verification record](docs/metric-alignment-20261209/verification.md).
 
 Viewport checks do not replace touch-device testing. Exercise `hover: none` branches on real devices or with DevTools `setTouchEmulationEnabled`. Android camera permissions, upgrade retention, and clinical performance require separate acceptance. Back up databases and rehearse migrations in isolation; never clear a database or overwrite newer records to resolve compatibility issues.
 
@@ -197,6 +197,7 @@ docs/            Metrics, handoffs, screenshots, verification, and rollback reco
 
 Detailed engineering documents below are currently in Chinese:
 
+- [Unified follow-up usage and verification](docs/unified-followup-20261211/README.md)
 - [App teammate handoff and step-by-step acceptance](docs/metric-alignment-20261209/给App同学-本轮改动与测试交接-20261209.md)
 - [Web/App metric contracts and source inventory](docs/metric-alignment-20261209/README.md)
 - [Patient form and navigation fixes](docs/defect03-20261207/README.md)

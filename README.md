@@ -48,11 +48,13 @@ Web课程观看页只播放视频，不自动保存为患者训练记录；App�
 
 ### App同步指标
 
-![App记录指标趋势](docs/images/readme-20261210/app-metrics-zh.png)
+![Web与App统一训练日历](docs/unified-followup-20261211/screenshots/calendar-zh.png)
 
-![真实零值、缺失样本与带单位的指标详情](docs/images/readme-20261210/app-detail-zh.png)
+![统一趋势分析](docs/unified-followup-20261211/screenshots/trends-app-zh.png)
 
-入口：**随访与报告 → 选择患者 → 软件端记录**。支持任务、类型、日期、版本、来源和比较条件筛选。原始App载荷保留，缺失值不补零，不同来源/条件/版本不强行连线；新同步记录按轮询刷新，翻页时保留历史位置。
+![真实零值、缺失样本与带单位的指标详情](docs/unified-followup-20261211/screenshots/record-detail.png)
+
+入口：**随访与报告 → 选择患者 → 训练日历 / 趋势分析 / 综合报告**。Web与App记录统一展示，来源作为筛选项；计划进度及全部历史检索在综合报告内。支持任务、类型、日期、版本、来源和比较条件筛选。原始App载荷保留，缺失值不补零，不同来源/条件/版本不强行连线；新同步记录按轮询刷新，翻页时保留历史位置。
 
 ## Android 下载与更新
 
@@ -159,7 +161,7 @@ npm --prefix frontend run build -- --outDir dist-under-path
 Remove-Item Env:VITE_BASE
 ```
 
-前端测试 **440 项**，README更新时重新运行。后端最近一次全量回归记录为2026-12-09：690通过、2个可选外部源码检查跳过；本次文档更新不重复宣称后端重新测试。详见[跨端验收](docs/metric-alignment-20261209/verification.md)。
+前端测试 **447 项**，README更新时重新运行。后端最近一次全量回归记录为2026-12-11：692通过、2个可选外部源码检查跳过；本轮统一随访已运行后端完整回归。详见[跨端验收](docs/metric-alignment-20261209/verification.md)。
 
 截图与桌面/平板/手机视口检查不能替代真实触屏测试。`hover: none`分支需真机或DevTools的`setTouchEmulationEnabled`验证；Android录制权限、覆盖安装、数据保留及临床表现仍单独验收。数据库升级前备份并隔离演练，保留新增数据，不能清库或覆盖旧库解决兼容问题。
 
@@ -199,6 +201,7 @@ scripts/        工具与有边界的发布脚本
 docs/           指标、交接、截图、测试及回滚记录
 ```
 
+- [统一日历、趋势和报告：使用及验收](docs/unified-followup-20261211/README.md)
 - [App同学：本轮改动与逐项测试交接](docs/metric-alignment-20261209/给App同学-本轮改动与测试交接-20261209.md)
 - [Web/App指标契约与原始指标矩阵](docs/metric-alignment-20261209/README.md)
 - [档案与导航缺陷03修复](docs/defect03-20261207/README.md)
