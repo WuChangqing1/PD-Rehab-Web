@@ -1,0 +1,11 @@
+{
+  "public_health": "ok",
+  "models_ready": 4,
+  "deployed_index_matches_build": true,
+  "unified_followup_asset": "FollowUpPage-DEzA5au_.js",
+  "removed_mobile_tab_in_bundle": true,
+  "protected_feed_http": 401,
+  "app_update_version_unchanged": 77,
+  "apk_range_http": 206,
+  "existing_hub_entry": true
+}

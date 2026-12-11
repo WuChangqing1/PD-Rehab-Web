@@ -1,0 +1,10 @@
+{
+  "commit": "f301ea437dc11fc4dd850a9f7818c7a56841319a",
+  "candidate_smoke": true,
+  "models_ready": 4,
+  "database_migration": false,
+  "database_head": "v7d9f1a3b5c7",
+  "other_service_states_and_pids_unchanged": true,
+  "proxy_providers_apk_update_manifest_unchanged": true,
+  "backup": "/opt/pd-rehab/releases/unified-followup-20261211-r1/backup"
+}
